@@ -3,15 +3,15 @@ Step 209 (simulation of the inference cost of TinyPhaseNet on microcontrollers; 
 The output is separated by the source of the numbers so that it is not mistaken for a measurement:
   'asumsi' (assumed)      : notebook constants (clock, voltage, active current, float-operation cycles, RAM capacity) used as they are for ATmega328P, STM32F103, ESP32, RP2040; only Float32 is simulated because the notebook gives no integer cycles.
   'terkalibrasi' (calibrated): ESP32-S3, the rate in ns per MAC per operator class and format (replacement kernel) is computed from the measured profile of one family; it is used to predict the other family (calibration 1ch -> prediction 3ch and vice versa).
-Workload per operator class from the layer shapes (results/final/profil_operator_16x8.json): pointwise = Lout x Cin x Cout; depthwise = Lout x Cin x k; transposed = MACs of the layer; other = number of output elements.
+Workload per operator class from the layer shapes (results/final/operator_profile_16x8.json): pointwise = Lout x Cin x Cout; depthwise = Lout x Cin x k; transposed = MACs of the layer; other = number of output elements.
 Backward tests: (a) notebook-style Float32 simulation for 'ESP32' compared with the measured latency and energy of the ESP32-S3; (b) cross-calibration of the ESP32-S3.
-ESP32-S3 power for energy: measured board power (208_model_energi.py), not an assumed current.
-Output: results/final/simulasi_biaya_mcu.json; table printed. Usage (from this folder): python 209_simulasi_biaya_mcu.py
+ESP32-S3 power for energy: measured board power (208_energy_model.py), not an assumed current.
+Output: results/final/mcu_cost_simulation.json; table printed. Usage (from this folder): python 209_mcu_cost_simulation.py
 """
 import json, statistics as st
 
 R = 'results/final/'
-L = json.load(open(R + 'profil_operator_16x8.json')); P = json.load(open(R + 'profil_operator_esp32.json')); E = json.load(open(R + 'model_energi.json')); H = json.load(open(R + 'hw_tiga_seed.json'))
+L = json.load(open(R + 'operator_profile_16x8.json')); P = json.load(open(R + 'operator_profile_esp32.json')); E = json.load(open(R + 'energy_model.json')); H = json.load(open(R + 'hw_3seed.json'))
 SEEDS = ['42', '43', '44']; FMTS = ['fp32', '16x8', 'int8']
 
 # ---------- beban kerja per kelas operator
@@ -85,5 +85,5 @@ print('\nCalibrated ESP32-S3 simulation (energy = measured board power x simulat
 print(f"{'model':5s} {'format':6s} {'latency sim (ms)':>17s} {'energy sim (mJ)':>16s} {'latency measured (ms)':>18s}")
 for r in sorted(SIM_KAL, key=lambda r: (r['model'], FMTS.index(r['format']))): print(f"{r['model']:5s} {r['format']:6s} {r['latensi_ms']:17.1f} {r['energi_mj']:16.1f} {r['ukur_ms']:18.1f}")
 out = dict(beban=W, simulasi_asumsi=SIM, simulasi_asumsi_standar=SIM_STD, simulasi_esp32s3_terkalibrasi=SIM_KAL, uji_mundur_asumsi=BA, laju_ns=[dict(model=k[0], format=k[1], **v) for k, v in RATE.items()], uji_mundur_kalibrasi=CAL, daya_papan_esp32s3_mw=pw_e)
-json.dump(out, open(R + 'simulasi_biaya_mcu.json', 'w'), indent=1)
-print(f"\nCalibrated ESP32-S3 energy = measured board power {pw_e:.1f} mW x latency (MAPE 1.2% on 14 points; see 208_model_energi.py).")
+json.dump(out, open(R + 'mcu_cost_simulation.json', 'w'), indent=1)
+print(f"\nCalibrated ESP32-S3 energy = measured board power {pw_e:.1f} mW x latency (MAPE 1.2% on 14 points; see 208_energy_model.py).")

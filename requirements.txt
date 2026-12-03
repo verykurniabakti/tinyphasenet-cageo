@@ -12,5 +12,5 @@ tensorflow-macos==2.15.0 ; sys_platform == "darwin" and platform_machine == "arm
 keras==2.15.0
 protobuf==4.25.8
 ml-dtypes==0.2.0
-# serial reading of the device (firmware/read_serial.py, firmware/skrip_ukur_standar/ukur.py)
+# serial reading of the device (firmware/read_serial.py, firmware/standard_measurement_scripts/measure.py)
 pyserial==3.5

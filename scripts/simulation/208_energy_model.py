@@ -3,17 +3,17 @@ Step 208 (cost model, continuation of 180_-185_): ENERGY model per window on the
 Background: the latency model per operator class already exists (180_-185_). What was missing is an energy model. The INA219 reads the power of the whole board, so energy per window ~ board power x latency.
 Question tested: how constant is the board power during inference (across models, formats and kernels), and how well does E = P x t, with P taken from OTHER configurations, predict the measured energy?
 Data (all measured; no assumed numbers):
-  hw_tiga_seed.json        : 6 depthwise models (1ch, 3ch; Float32, 16x8, INT8), replacement kernel, three seeds (latency, energy).
-  hw_padrao_tiga_seed.json : 2 standard Float32 models, three seeds (latency, energy, active and idle board power).
-  kernel_transpos_esp32.json: six depthwise models with the reference kernel ('lama') and the replacement kernel ('baru'), seed 42 (latency, energy).
+  hw_3seed.json        : 6 depthwise models (1ch, 3ch; Float32, 16x8, INT8), replacement kernel, three seeds (latency, energy).
+  hw_standard_3seed.json : 2 standard Float32 models, three seeds (latency, energy, active and idle board power).
+  transpose_kernel_esp32.json: six depthwise models with the reference kernel ('lama') and the replacement kernel ('baru'), seed 42 (latency, energy).
 Model: E1 = P_mean(other configurations) x t (one power for all); E2 = P_mean(other configurations in the same format) x t.
 Leave-one-configuration-out (LOCO) validation on 14 points (8 configurations with the replacement kernel and standard + 6 with the reference kernel). Error = (prediction - measured) / measured.
-Output: results/final/model_energi.json; table printed. Usage (from this folder): python 208_model_energi.py
+Output: results/final/energy_model.json; table printed. Usage (from this folder): python 208_energy_model.py
 """
 import json, statistics as st
 
 R = 'results/final/'
-H = json.load(open(R + 'hw_tiga_seed.json')); S = json.load(open(R + 'hw_padrao_tiga_seed.json')); K = json.load(open(R + 'kernel_transpos_esp32.json'))
+H = json.load(open(R + 'hw_3seed.json')); S = json.load(open(R + 'hw_standard_3seed.json')); K = json.load(open(R + 'transpose_kernel_esp32.json'))
 SEEDS = ['42', '43', '44']
 NAMA = {'1ch_fp32': 'Satu kanal Float32', '1ch_16x8': 'Satu kanal 16x8', '1ch_int8': 'Satu kanal INT8', '3ch_fp32': 'Tiga kanal Float32', '3ch_16x8': 'Tiga kanal 16x8', '3ch_int8': 'Tiga kanal INT8'}
 FMT = lambda k: k.split('_')[1]
@@ -42,4 +42,4 @@ summ = {}
 for m in ('E1', 'E2'):
     e = [100 * (x[m] - x['terukur']) / x['terukur'] for x in res]
     summ[m] = dict(MAPE=st.mean(abs(v) for v in e), maks=max(abs(v) for v in e), median=st.median(abs(v) for v in e)); print(f"{m}: MAPE {summ[m]['MAPE']:.2f}%  median {summ[m]['median']:.2f}%  max {summ[m]['maks']:.2f}%")
-json.dump(dict(titik=rows, daya_rerata_mw=st.mean(ps), daya_sd_mw=st.stdev(ps), idle_mw=idle, aktif_mw=act, loco=res, ringkasan=summ), open(R + 'model_energi.json', 'w'), indent=1)
+json.dump(dict(titik=rows, daya_rerata_mw=st.mean(ps), daya_sd_mw=st.stdev(ps), idle_mw=idle, aktif_mw=act, loco=res, ringkasan=summ), open(R + 'energy_model.json', 'w'), indent=1)

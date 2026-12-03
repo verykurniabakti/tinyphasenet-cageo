@@ -7,7 +7,7 @@ output length about input length x stride +- filter width) + 5,000 model-like sh
 (256 input channels, all values at the limits: INT8 input 127/-128, 16x8 32767/-32768, weights +-127).
 INT8: random input and output offsets, random per-channel multiplier and shift, random activation limits. 16x8: 64-bit accumulator, 64-bit bias.
 
-1) -O2 -ffp-contract=off (jalankan.sh):  Float32 0 of 25,600 differ (maximum absolute difference 0); INT8 0 of 25,600; 16x8 0 of 25,600.
+1) -O2 -ffp-contract=off (run.sh):  Float32 0 of 25,600 differ (maximum absolute difference 0); INT8 0 of 25,600; 16x8 0 of 25,600.
 2) -O1 -fsanitize=address,undefined: same result as (1), no sanitizer report.
 3) -O2 with the compiler's default floating-point contraction (FMA allowed): Float32 20,180 of 25,600 differ (maximum absolute difference 9.16e-05); INT8 0; 16x8 0.
    Integer addition is exact, so INT8 and 16x8 are bit-identical. In Float32 the order of summation is the same, but the compiler may fuse multiply-add

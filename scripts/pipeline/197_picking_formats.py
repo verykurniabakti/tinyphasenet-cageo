@@ -5,9 +5,9 @@ W4A8 (emulation, per-channel MSE clipping); seeds 42, 43, 44; datasets STEAD tes
 Recall@0.1 s and @0.5 s over ALL earthquake windows (P) or windows with S inside the window (S, only STEAD and TXED); mean and standard deviation of the residual only from picks with |residual| < 0.5 s.
 Locked evaluation windows (column eval_start, the same for one channel and three channels; three channels with the 1-45 Hz prefilter as in 159_).
 Model sources: Keras (standard, pn, depthwise Float32) and TFLite (models/final_16x8, models/final_16x8_pndw, models/quant_spectrum/{fam}_int8_seed*, {fam}_w4a8_pcmse_seed*).
-Thresholds: eval_standard.json / eval_pn.json ('threshold'), quant16x8_per_seed.json and quant16x8_pndw_per_seed.json ('thr_fp32', 'thr_16x8'), spektrum_kuantisasi_3seed.json (int8 'thr'), w4a8_perkanal_3seed.json (pcmse 'thr').
+Thresholds: eval_standard.json / eval_pn.json ('threshold'), quant16x8_per_seed.json and quant16x8_pndw_per_seed.json ('thr_fp32', 'thr_16x8'), quantization_spectrum_3seed.json (int8 'thr'), w4a8_perchannel_3seed.json (pcmse 'thr').
 Output: results/final/picking_formatos_{1ch,3ch,1ch_3ch}.json (saved as each model finishes; existing ones are skipped); 198_ combines and builds the tables.
-Usage (from this folder): python 197_picking_formatos.py [1ch|3ch] [--limit N]   (--limit: only the first N windows of each dataset, quick test; does not write the final result)
+Usage (from this folder): python 197_picking_formats.py [1ch|3ch] [--limit N]   (--limit: only the first N windows of each dataset, quick test; does not write the final result)
 Needs: the external SSD mounted (STEAD, INSTANCE, ETHZ data).
 """
 import os, sys, json, time, gc, importlib
@@ -22,7 +22,7 @@ FAMS = [a for a in sys.argv[1:] if a in ('1ch', '3ch')] or ['1ch', '3ch']
 BATAS = int(sys.argv[sys.argv.index('--batas') + 1]) if '--batas' in sys.argv else None
 SEEDS = [42, 43, 44]; SETS_T = ['stead_test', 'instance_test', 'ethz_test', 'txed_test']
 OUT = f"results/final/picking_formatos_{'_'.join(FAMS)}.json" if BATAS is None else '/tmp/picking_formatos_uji.json'   # one file per family that is run (parallel processes do not compete for a file)
-S = json.load(open('results/final/spektrum_kuantisasi_3seed.json')); Wj = json.load(open('results/final/w4a8_perkanal_3seed.json'))
+S = json.load(open('results/final/quantization_spectrum_3seed.json')); Wj = json.load(open('results/final/w4a8_perchannel_3seed.json'))
 Q = {'1ch': {int(k): v for k, v in json.load(open('results/final/quant16x8_per_seed.json')).items()}, '3ch': {int(k): v for k, v in json.load(open('results/final/quant16x8_pndw_per_seed.json')).items()}}
 TH = lambda fn: {int(e['model'].split('seed')[1].split('.')[0]): e['threshold'] for e in json.load(open(fn))}
 THR_STD = {'1ch': TH('results/ablation_final/eval_standard.json'), '3ch': TH('results/ablation_final/eval_pn.json')}

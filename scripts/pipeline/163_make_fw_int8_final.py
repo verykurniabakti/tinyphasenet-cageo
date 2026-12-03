@@ -12,7 +12,7 @@ from data import load_stead, PREFILTER_SOS
 
 mk = importlib.import_module('05_make_firmware_inputs'); hw = importlib.import_module('10_make_hw_eval_inputs')
 dest = sys.argv[1]; SEED = sys.argv[2] if len(sys.argv) > 2 else '42'   # seed model (bawaan 42)
-S = json.load(open('results/final/spektrum_kuantisasi_3seed.json'))['1ch'][SEED]; q16 = json.load(open('results/final/quant16x8_per_seed.json'))[SEED]
+S = json.load(open('results/final/quantization_spectrum_3seed.json'))['1ch'][SEED]; q16 = json.load(open('results/final/quant16x8_per_seed.json'))[SEED]
 paths = {'INT8': (f'models/quant_spectrum/1ch_int8_seed{SEED}.tflite', S['int8']['thr'], 'tinyphasenet_int8_model.h'), '16X8': (f'models/final_16x8/seed{SEED}.tflite', q16['thr_16x8'], 'tinyphasenet_16x8_model.h')}
 meta, z = load_stead(); pick = hw.select(meta[meta.split == 'test'], z)
 full = np.asarray(z[pick.index.to_numpy()], dtype=np.float64); scale = np.abs(full).max(axis=1) / 32767.0; scale[scale == 0] = 1.0
@@ -31,4 +31,4 @@ for tag, (path, thr, hdr) in paths.items():
         m.write(f'#pragma once\n// Dibuat oleh 163_make_fw_int8_final.py dari {path}\nalignas(16) const unsigned char g_model[] = {{\n' + mk.c_array(blob, 12, lambda b: f'0x{b:02x}') + f'\n}};\nconst unsigned int g_model_len = {len(blob)};\n')
     pred = py >= thr; info[tag] = dict(bytes=len(blob), thr=float(thr), py_tp=int((pred & (y == 1)).sum()), py_fp=int((pred & (y == 0)).sum()), py_fn=int((~pred & (y == 1)).sum()), py_tn=int((~pred & (y == 0)).sum()))
     print(tag, info[tag], flush=True)
-open(h, 'w').write(s); json.dump(info, open(f'results/final/fw_input_int8_16x8_seed{SEED}_sesi.json', 'w'), indent=1)
+open(h, 'w').write(s); json.dump(info, open(f'results/final/fw_input_int8_16x8_seed{SEED}_session.json', 'w'), indent=1)

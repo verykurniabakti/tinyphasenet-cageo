@@ -7,8 +7,8 @@ size rounded to 16 bytes; lifetime [created, last used] in operator indices (mod
 overlap counted inclusively; buffers sorted in descending order of size with a stable sort on an array filled from the tail, so for equal sizes the buffer with the LARGER id is placed first;
 each buffer is placed in the first gap (first-fit) among the buffers alive at the same time. Measured arena = head (planner result) + persistent tail (about 10 KB).
 Verified result: for the three-channel standard model, seed 44, 39 of 39 simulated offsets are identical to the memory plan printed by the board (log results_hw/sesi_10nov_rencana_memori_3ch_standar_seed44.log).
-Output: results/final/simulasi_perencana_tflm.json and a summary on screen.
-Usage (from this folder): python 195_simulasi_perencana_tflm.py
+Output: results/final/tflm_planner_simulation.json and a summary on screen.
+Usage (from this folder): python 195_tflm_planner_simulation.py
 """
 import json, os
 os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '3')
@@ -16,10 +16,10 @@ import numpy as np
 import tensorflow as tf
 import config as C
 
-MODELS = {'1ch_depthwise': ('models/svariants/s10_w1_seed42.keras', 1, ('hw_tiga_seed.json', '1ch_fp32')),
-          '1ch_standar': ('models/ablation_final/standard_seed42.keras', 1, ('hw_padrao_tiga_seed.json', '1ch')),
-          '3ch_depthwise': ('models/ablation_final/pndw_seed42.keras', 3, ('hw_tiga_seed.json', '3ch_fp32')),
-          '3ch_standar': ('models/ablation_final/pn_seed42.keras', 3, ('hw_padrao_tiga_seed.json', '3ch'))}
+MODELS = {'1ch_depthwise': ('models/svariants/s10_w1_seed42.keras', 1, ('hw_3seed.json', '1ch_fp32')),
+          '1ch_standar': ('models/ablation_final/standard_seed42.keras', 1, ('hw_standard_3seed.json', '1ch')),
+          '3ch_depthwise': ('models/ablation_final/pndw_seed42.keras', 3, ('hw_3seed.json', '3ch_fp32')),
+          '3ch_standar': ('models/ablation_final/pn_seed42.keras', 3, ('hw_standard_3seed.json', '3ch'))}
 
 
 def tflite_float32(path, K):
@@ -62,4 +62,4 @@ for nm, (path, K, (jf, key)) in MODELS.items():
     h = json.load(open('results/final/' + jf)); ukur = (h[key]['rerata']['arena_kb'])
     out[nm] = dict(operator=n, buffer=nb, batas_bawah_kb=lb / 1024, kepala_simulasi_kb=kep / 1024, kepala_seri_naik_kb=kep_naik / 1024, arena_terukur_kb=ukur, selisih_kb=ukur - kep / 1024)
     print(f"{nm:14s} {n:8d} {nb:6d} {lb / 1024:10.1f} KB {kep / 1024:12.1f} KB {kep_naik / 1024:9.1f} KB {ukur:7.1f} KB {ukur - kep / 1024:6.1f} KB")
-json.dump(out, open('results/final/simulasi_perencana_tflm.json', 'w'), indent=1)
+json.dump(out, open('results/final/tflm_planner_simulation.json', 'w'), indent=1)

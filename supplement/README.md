@@ -13,4 +13,4 @@
 | `differing_decisions` | decisions that differ from the interpreter on a computer, out of `decisions_compared` |
 | `decisions_compared` | 100 evaluations (Float32 and three-channel models) or 200 (single-channel 16x8 and INT8, two passes over the windows) |
 
-The file was generated from `results/final/hw_tiga_seed.json` and replaces the per-seed table that was an appendix of the manuscript.
+The file was generated from `results/final/hw_3seed.json` and replaces the per-seed table that was an appendix of the manuscript.

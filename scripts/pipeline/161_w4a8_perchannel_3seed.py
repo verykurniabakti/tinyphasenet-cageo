@@ -5,7 +5,7 @@ The other variants are reported as complements: 'pc' (per channel without clippi
 Channel axis: depthwise_kernel (k, in, 1) -> axis 1; pointwise_kernel and Conv1D kernel (k, in, out) -> axis 2; Conv1DTranspose kernel (k, out, in) -> axis 1. Bias and BN are not changed.
 Implementation: the weights rounded to 4 bits are put back into the Keras model and then converted to full TFLite INT8 (8-bit activations; the same as 159_). The INT8 conversion remaps the weights to the per-channel int8 scale, so there is a small extra rounding noise relative to the 4-bit step
 (about 3% of a step). This emulation is valid for ACCURACY; the 4-bit latency and energy are NOT measured (there is no 4-bit kernel). Packed size = INT8 file minus floor(number of kernel weights / 2) bytes (two weights per byte; per-channel scales and biases stay).
-Usage: python 161_w4a8_perkanal_3seed.py [1ch|3ch]. Output: results/final/w4a8_perkanal_3seed.json
+Usage: python 161_w4a8_perchannel_3seed.py [1ch|3ch]. Output: results/final/w4a8_perchannel_3seed.json
 """
 import os, sys, json, gc
 import numpy as np
@@ -17,7 +17,7 @@ import data as D
 import data3ch as D3
 
 ev = importlib.import_module('04_evaluate')
-SEEDS = [42, 43, 44]; N_CALIB = 300; OUT = 'results/final/w4a8_perkanal_3seed.json'; MD = 'models/quant_spectrum'; os.makedirs(MD, exist_ok=True)
+SEEDS = [42, 43, 44]; N_CALIB = 300; OUT = 'results/final/w4a8_perchannel_3seed.json'; MD = 'models/quant_spectrum'; os.makedirs(MD, exist_ok=True)
 SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']
 FAM = {'1ch': dict(K=1, sep='models/svariants/s10_w1_seed{sd}.keras'), '3ch': dict(K=3, sep='models/ablation_final/pndw_seed{sd}.keras')}
 VARIAN = os.environ.get('VARIAN', 'pc,pcmse,pcmse_mix').split(',')   # 'pcmse_a16' = complement after the one-channel result: 4-bit pcmse weights with 16-bit activations (16x8 conversion); not part of the pre-registration

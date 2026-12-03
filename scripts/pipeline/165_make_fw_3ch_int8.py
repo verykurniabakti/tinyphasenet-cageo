@@ -14,7 +14,7 @@ import data3ch as D3
 
 mk = importlib.import_module('05_make_firmware_inputs'); hw = importlib.import_module('10_make_hw_eval_inputs')
 dest = sys.argv[1]; SEED = sys.argv[2] if len(sys.argv) > 2 else '42'; REPO_INC = hw.FW
-S = json.load(open('results/final/spektrum_kuantisasi_3seed.json'))['3ch'][SEED]
+S = json.load(open('results/final/quantization_spectrum_3seed.json'))['3ch'][SEED]
 meta, z = D.load_stead(); pick = hw.select(meta[meta.split == 'test'], z); del z
 meta3, w3 = D3.load_stead3(); X, y = D3.eval_windows3(meta3.loc[pick.index], w3, prefilter_input=True)
 assert (y == pick.label.to_numpy()).all()
@@ -56,5 +56,5 @@ with open(os.path.join(dest, 'hw_eval_3ch_100.h'), 'w') as f:
     for k in range(len(q16)): f.write('  {' + ', '.join(str(int(v)) for v in q16[k].reshape(-1)) + '},\n')
     f.write('};\n')
 pred16 = py16 >= thr16; print('16x8 3 kanal: Python TP', int((pred16 & (lab == 1)).sum()), 'FP', int((pred16 & (lab == 0)).sum()), 'FN', int((~pred16 & (lab == 1)).sum()), 'TN', int((~pred16 & (lab == 0)).sum()), flush=True)
-json.dump(dict(par16=par16, par8=par8, thr8=float(thr8), cek_16x8_maks_selisih=float(np.abs(old_py - py16).max())), open(f'results/final/fw_input_3ch_int8_seed{SEED}_sesi.json' if SEED != '42' else 'results/final/fw_input_3ch_int8_sesi.json', 'w'), indent=1)
+json.dump(dict(par16=par16, par8=par8, thr8=float(thr8), cek_16x8_maks_selisih=float(np.abs(old_py - py16).max())), open(f'results/final/fw_input_3ch_int8_seed{SEED}_session.json' if SEED != '42' else 'results/final/fw_input_3ch_int8_session.json', 'w'), indent=1)
 print('done', flush=True)

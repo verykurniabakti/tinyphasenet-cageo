@@ -4,8 +4,8 @@ Goal: close the limitation "there is no quantized standard model" and test wheth
 The same protocol as the depthwise counterpart: conversion and calibration from 161_ (300 STEAD training windows, seed C.SEED; symmetric per-channel weights; per-tensor activations), the maximum-F1 threshold from the STEAD validation for each model and format (04_evaluate.pick_threshold),
 flat windows dropped (metrics.json), evaluation on STEAD test, INSTANCE, ETHZ, TXED; P and S picking the same as 197_ (Recall@0.1 s and @0.5 s). Standard models: one channel models/ablation_final/standard_seed<N>.keras, three channels pn_seed<N>.keras.
 Size = bytes of the TFLite file; activation-arena lower bound = the function arena_lower_bound of 159_. W4A8 and W4A16 = accuracy emulation (4-bit pcmse weights put back into Keras and then converted: full INT8 for W4A8, 16x8 for W4A16); no speed claim. W4A16 is added so that the weight-activation ladder of the standard model is parallel to the depthwise model.
-Output: models/quant_padrao/*.tflite, results/final/ptq_padrao_3seed.json; per-set curves in results/final/_curvas_ptq_padrao/ (cache, skipped if present).
-Usage (from this folder): python 199_ptq_padrao.py [1ch|3ch] [--limit N]   (--limit: first N windows per set, quick test; does not write the final result)
+Output: models/quant_standard/*.tflite, results/final/ptq_standard_3seed.json; per-set curves in results/final/_curvas_ptq_padrao/ (cache, skipped if present).
+Usage (from this folder): python 199_ptq_standard.py [1ch|3ch] [--limit N]   (--limit: first N windows per set, quick test; does not write the final result)
 """
 import os, sys, json, gc, time, importlib, subprocess
 import numpy as np
@@ -20,8 +20,8 @@ ev = importlib.import_module('04_evaluate'); q161 = importlib.import_module('161
 FAMS = [a for a in sys.argv[1:] if a in ('1ch', '3ch')] or ['1ch', '3ch']
 BATAS = int(sys.argv[sys.argv.index('--batas') + 1]) if '--batas' in sys.argv else None
 SEEDS = [42, 43, 44]; N_CALIB = 300; SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']; FMTS = ['q16x8', 'int8', 'w4a8', 'w4a16']
-MD = 'models/quant_padrao'; CD = 'results/final/_curvas_ptq_padrao'; os.makedirs(MD, exist_ok=True); os.makedirs(CD, exist_ok=True)
-OUT = 'results/final/ptq_padrao_3seed.json' if BATAS is None else '/tmp/ptq_padrao_uji.json'
+MD = 'models/quant_standard'; CD = 'results/final/_curvas_ptq_padrao'; os.makedirs(MD, exist_ok=True); os.makedirs(CD, exist_ok=True)
+OUT = 'results/final/ptq_standard_3seed.json' if BATAS is None else '/tmp/ptq_padrao_uji.json'
 STD = {'1ch': (1, 'models/ablation_final/standard_seed{sd}.keras'), '3ch': (3, 'models/ablation_final/pn_seed{sd}.keras')}
 
 

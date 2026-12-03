@@ -7,7 +7,7 @@ are mapped to 15 symmetric 4-bit levels per tensor, then converted to full TFLit
 Size: bytes of the TFLite file. Peak SRAM: lower bound of the activation arena from the tensor-lifetime analysis on the actual TFLite graph (constant tensors not counted; TFLM fragmentation/scratch not included).
 Latency: protocol of 153_ (TFLite, 1 thread, 20 warm-ups + 300 invocations, 50 STEAD test windows; reference kernel without delegate and default configuration). INT8 and W4A8 quality: threshold from the STEAD validation of each model; flat windows dropped (protocol 90_);
 fp32 and 16x8 quality is read from results/final/quant16x8_per_seed.json (1 channel) and quant16x8_pndw_per_seed.json (3 channels).
-Usage: python 159_spektrum_kuantisasi_3seed.py. Output: results/final/spektrum_kuantisasi_3seed.json, models/quant_spectrum/*.tflite
+Usage: python 159_quantization_spectrum_3seed.py. Output: results/final/quantization_spectrum_3seed.json, models/quant_spectrum/*.tflite
 """
 import os, sys, json, time, gc, platform, importlib
 import numpy as np
@@ -20,7 +20,7 @@ from phasenet_keras import create_phasenet_keras, load_official_weights
 
 ev = importlib.import_module('04_evaluate')
 SEEDS = [42, 43, 44]; N_CALIB = 300; N_WIN, N_WARM, N_REP = 50, 20, 300
-OUT = 'results/final/spektrum_kuantisasi_3seed.json'; MD = 'models/quant_spectrum'; os.makedirs(MD, exist_ok=True)
+OUT = 'results/final/quantization_spectrum_3seed.json'; MD = 'models/quant_spectrum'; os.makedirs(MD, exist_ok=True)
 SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']
 NODEL = tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES
 FAM = {

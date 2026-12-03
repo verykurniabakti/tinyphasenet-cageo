@@ -18,8 +18,8 @@ and checks that the output has shape (1, 3072, 3), is finite, sums to about one 
 
 | Folder | Content |
 |---|---|
-| `models/` | trained models, seeds 42, 43 and 44: Keras Float32 (`ablation_final/`, `svariants/`) and TensorFlow Lite 16x8 and INT8 (`final_16x8*/`, `quant_spectrum/`, `quant_padrao/`) |
-| `firmware/` | ESP32-S3 firmware (PlatformIO, ESP-IDF 4.4.7, esp-tflite-micro 1.3.4, ESP-NN 1.2.9) with the replacement transposed-convolution kernel (`src/transpose_conv_act_fix.cc`), the operator profiler, the kernel equivalence test on a computer (`teste_kernel_host/`) and the raw device logs (`results_hw/`) |
+| `models/` | trained models, seeds 42, 43 and 44: Keras Float32 (`ablation_final/`, `svariants/`) and TensorFlow Lite 16x8 and INT8 (`final_16x8*/`, `quant_spectrum/`, `quant_standard/`) |
+| `firmware/` | ESP32-S3 firmware (PlatformIO, ESP-IDF 4.4.7, esp-tflite-micro 1.3.4, ESP-NN 1.2.9) with the replacement transposed-convolution kernel (`src/transpose_conv_act_fix.cc`), the operator profiler, the kernel equivalence test on a computer (`host_kernel_test/`) and the raw device logs (`results_hw/`) |
 | `scripts/core/` | modules imported by every script (`config.py`, `data.py`, `data3ch.py`, `model.py`, `phasenet_keras.py`) |
 | `scripts/pipeline/` | training, post-training quantization, evaluation, arrival-time picking and firmware input generation |
 | `scripts/analysis/` | `summarize_device_logs.py` (device summaries from the raw logs), `202_mac_flops.py` (MACs and FLOPs) |
@@ -39,10 +39,10 @@ Run every script from the repository root and put `scripts/core` on the path, fo
 ## Reproducing the reported numbers
 
 1. **Device measurements from the raw logs** (no dataset, standard library only):
-   `python3 scripts/analysis/summarize_device_logs.py --check` recomputes the three summaries (`hw_tiga_seed.json`, `hw_padrao_tiga_seed.json`, `hw_padrao_kuant_tiga_seed.json`: latency, energy, arena and on-board F1-score, mean and sample standard deviation over seeds 42, 43 and 44) and compares them with `results/final/`. All three must report IDENTICAL.
-2. **Latency and energy simulation:** `PYTHONPATH=scripts/core python3 scripts/simulation/208_model_energi.py` and `209_simulasi_biaya_mcu.py` read JSON files and reproduce `model_energi.json` and `simulasi_biaya_mcu.json`; `195_simulasi_perencana_tflm.py` (TensorFlow) reproduces the planner simulation. `211_renode_stm32.py` and `212_xtensa_instruksi.py` need Renode and the GCC toolchains of the target cores; their JSON results are included.
+   `python3 scripts/analysis/summarize_device_logs.py --check` recomputes the three summaries (`hw_3seed.json`, `hw_standard_3seed.json`, `hw_standard_quant_3seed.json`: latency, energy, arena and on-board F1-score, mean and sample standard deviation over seeds 42, 43 and 44) and compares them with `results/final/`. All three must report IDENTICAL.
+2. **Latency and energy simulation:** `PYTHONPATH=scripts/core python3 scripts/simulation/208_energy_model.py` and `209_mcu_cost_simulation.py` read JSON files and reproduce `energy_model.json` and `mcu_cost_simulation.json`; `195_tflm_planner_simulation.py` (TensorFlow) reproduces the planner simulation. `211_renode_stm32.py` and `212_xtensa_instructions.py` need Renode and the GCC toolchains of the target cores; their JSON results are included.
 3. **MACs and FLOPs:** `PYTHONPATH=scripts/core python3 scripts/analysis/202_mac_flops.py` (TensorFlow) reproduces `mac_flops.json`.
-4. **Accuracy, quantization and picking** (needs the datasets, see Data): `scripts/pipeline/` holds the steps in numerical order: `01_prepare_data.py`, `02_train.py`, `03_convert_int8.py`, `04_evaluate.py`; the final models and their quantization (`87_`, `89_`, `90_`, `151_`, `159_`, `161_`, `199_`); and the arrival-time picking of all formats (`197_picking_formatos.py`). The outputs are the JSON files in `results/final/` and `results/`.
+4. **Accuracy, quantization and picking** (needs the datasets, see Data): `scripts/pipeline/` holds the steps in numerical order: `01_prepare_data.py`, `02_train.py`, `03_convert_int8.py`, `04_evaluate.py`; the final models and their quantization (`87_`, `89_`, `90_`, `151_`, `159_`, `161_`, `199_`); and the arrival-time picking of all formats (`197_picking_formats.py`). The outputs are the JSON files in `results/final/` and `results/`.
 
 On 3 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 3 were run from this layout and reproduced the shipped JSON files exactly.
 
@@ -51,8 +51,8 @@ On 3 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 
 1. Install PlatformIO and a toolchain for ESP-IDF 4.4.7 (ESP32-S3).
 2. Regenerate the window and model headers with the `scripts/pipeline/` scripts `10_make_hw_eval_inputs.py`, `88_`, `163_`, `165_`, `170_`, `191_` and `230_make_fw_*` (they need STEAD; the headers contain STEAD windows and are therefore not shipped).
 3. `pio run -e <env> -t upload` for an environment of `firmware/platformio.ini` (`int8`, `16x8`, `3ch_*`, `fp32_*`, `prof_*` for the operator profile, `*_hash*` for the kernel equivalence test, `*_sram` for the arena location).
-4. Read the serial output with `firmware/read_serial.py`; `firmware/skrip_ukur_standar/` holds the measurement scripts for the standard-convolution models. The board is an ESP32-S3-DevKitC-1 with 8 MB octal PSRAM and an INA219 current sensor on the board supply. The logs in `firmware/results_hw/` are the sessions of the manuscript; the firmware prints its report in Indonesian, and `summarize_device_logs.py` matches those labels.
-5. The kernel equivalence test runs on a computer: `sh firmware/teste_kernel_host/jalankan.sh`.
+4. Read the serial output with `firmware/read_serial.py`; `firmware/standard_measurement_scripts/` holds the measurement scripts for the standard-convolution models. The board is an ESP32-S3-DevKitC-1 with 8 MB octal PSRAM and an INA219 current sensor on the board supply. The logs in `firmware/results_hw/` are the sessions of the manuscript; the firmware prints its report in Indonesian, and `summarize_device_logs.py` matches those labels.
+5. The kernel equivalence test runs on a computer: `sh firmware/host_kernel_test/run.sh`.
 
 ## Data
 

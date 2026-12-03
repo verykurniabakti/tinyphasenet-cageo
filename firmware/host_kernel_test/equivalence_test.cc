@@ -1,7 +1,7 @@
 // Uji ekuivalensi di komputer: kernel TRANSPOSE_CONV pengganti (pola gather, src/transpose_conv_act_fix.cc) terhadap kernel acuan
 // runtime (reference_ops and reference_integer_ops from esp-tflite-micro) on random tensors, for Float32, INT8, and 16x8.
 // The replacement kernel is included directly from its source file (#include) so that the tested function is exactly the one that runs on the board.
-// Build and run: see teste_kernel_host/jalankan.sh
+// Build and run: see host_kernel_test/run.sh
 #include "../src/transpose_conv_act_fix.cc"
 
 #include <algorithm>

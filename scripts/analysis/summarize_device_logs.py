@@ -2,9 +2,9 @@
 """Recomputes the ESP32-S3 device summaries of the paper from the raw session logs in firmware/results_hw/.
 
 Three summaries are produced (per seed, mean and sample standard deviation over seeds 42, 43 and 44):
-  hw_tiga_seed.json            the six depthwise separable configurations (1 and 3 channels; Float32, 16x8, INT8) with the replacement kernel
-  hw_padrao_tiga_seed.json     the two standard-convolution Float32 models, with the ratio to the separable ones
-  hw_padrao_kuant_tiga_seed.json  the four quantized standard-convolution models (16x8 and INT8), with the ratio to the separable ones
+  hw_3seed.json            the six depthwise separable configurations (1 and 3 channels; Float32, 16x8, INT8) with the replacement kernel
+  hw_standard_3seed.json     the two standard-convolution Float32 models, with the ratio to the separable ones
+  hw_standard_quant_3seed.json  the four quantized standard-convolution models (16x8 and INT8), with the ratio to the separable ones
 The summaries are written to the output folder (default _out/device_summary) and, with --check, compared with the files shipped in
 results/final/. The comparison must report IDENTICAL for all three.
 
@@ -93,7 +93,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     H = separable()
-    res = {'hw_tiga_seed.json': H, 'hw_padrao_tiga_seed.json': standard_fp32(H), 'hw_padrao_kuant_tiga_seed.json': standard_quantized(H)}
+    res = {'hw_3seed.json': H, 'hw_standard_3seed.json': standard_fp32(H), 'hw_standard_quant_3seed.json': standard_quantized(H)}
     status = 0
     for name, obj in res.items():
         json.dump(obj, open(os.path.join(a.out, name), 'w'), indent=1)
