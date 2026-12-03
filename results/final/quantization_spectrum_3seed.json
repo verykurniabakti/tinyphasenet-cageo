@@ -1,12 +1,12 @@
 {
- "maquina": {
+ "machine": {
   "cpu": "Apple M3 Pro",
   "os": "macOS-27.2-arm64-arm-64bit",
   "tf": "2.15.0",
   "threads": 1,
-  "n_jendela": 50,
-  "n_pemanasan": 20,
-  "n_ulang": 300
+  "n_windows": 50,
+  "n_warmup": 20,
+  "n_repeats": 300
  },
  "1ch": {
   "42": {
@@ -53,7 +53,7 @@
      "q3": 0.165667
     },
     "thr": 0.07421875,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.946183855156547,
       "f1": 0.8236677115987461,
@@ -89,10 +89,10 @@
      "q1": 0.177542,
      "q3": 0.181417
     },
-    "bytes_packed_teoretis": 60144,
-    "n_bobot_ndim_ge2": 29951,
+    "bytes_packed_theoretical": 60144,
+    "n_weights_ndim_ge2": 29951,
     "thr": 0.99609375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 1.0,
       "f1": 0.6666666666666666,
@@ -175,7 +175,7 @@
      "q3": 0.16760475000000002
     },
     "thr": 0.00390625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.7261178353506051,
       "f1": 0.7738393475827515,
@@ -211,10 +211,10 @@
      "q1": 0.16373975000000002,
      "q3": 0.167792
     },
-    "bytes_packed_teoretis": 60144,
-    "n_bobot_ndim_ge2": 29951,
+    "bytes_packed_theoretical": 60144,
+    "n_weights_ndim_ge2": 29951,
     "thr": 0.0078125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.8591577473241973,
       "f1": 0.7935510694322538,
@@ -297,7 +297,7 @@
      "q3": 0.17176075000000002
     },
     "thr": 0.94140625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9124737421226368,
       "f1": 0.8395379872072154,
@@ -333,10 +333,10 @@
      "q1": 0.166208,
      "q3": 0.16995875000000002
     },
-    "bytes_packed_teoretis": 60144,
-    "n_bobot_ndim_ge2": 29951,
+    "bytes_packed_theoretical": 60144,
+    "n_weights_ndim_ge2": 29951,
     "thr": 0.99609375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 1.0,
       "f1": 0.6671115411564513,
@@ -421,7 +421,7 @@
      "q3": 0.27431275
     },
     "thr": 0.1484375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9824947484245273,
       "f1": 0.9759538950715422,
@@ -457,10 +457,10 @@
      "q1": 0.27940575,
      "q3": 0.29192724999999997
     },
-    "bytes_packed_teoretis": 115297,
-    "n_bobot_ndim_ge2": 106909,
+    "bytes_packed_theoretical": 115297,
+    "n_weights_ndim_ge2": 106909,
     "thr": 0.01953125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.8934680404121237,
       "f1": 0.90574456218628,
@@ -543,7 +543,7 @@
      "q3": 0.27377124999999997
     },
     "thr": 0.14453125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9781934580374112,
       "f1": 0.9693695479777954,
@@ -579,10 +579,10 @@
      "q1": 0.270417,
      "q3": 0.2735
     },
-    "bytes_packed_teoretis": 115297,
-    "n_bobot_ndim_ge2": 106909,
+    "bytes_packed_theoretical": 115297,
+    "n_weights_ndim_ge2": 106909,
     "thr": 0.01171875,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9028708612583776,
       "f1": 0.8932653768123114,
@@ -665,7 +665,7 @@
      "q3": 0.28921875
     },
     "thr": 0.12890625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9611883565069521,
       "f1": 0.9673327628731063,
@@ -701,10 +701,10 @@
      "q1": 0.28007275000000004,
      "q3": 0.3061455
     },
-    "bytes_packed_teoretis": 115297,
-    "n_bobot_ndim_ge2": 106909,
+    "bytes_packed_theoretical": 115297,
+    "n_weights_ndim_ge2": 106909,
     "thr": 0.00390625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.8969690907272182,
       "f1": 0.868138251524833,
@@ -743,7 +743,7 @@
     "params": 269675
    }
   },
-  "resmi": {
+  "official": {
    "bytes": 1091240,
    "arena_lb": 393216,
    "lat_ref": {

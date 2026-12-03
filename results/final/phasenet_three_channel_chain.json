@@ -1,12 +1,12 @@
 {
- "maquina": {
+ "machine": {
   "cpu": "Apple M3 Pro",
   "os": "macOS-27.0.1-arm64-arm-64bit",
   "tf": "2.15.0",
   "threads": 1,
-  "n_jendela": 50,
-  "n_pemanasan": 20,
-  "n_ulang": 300
+  "n_windows": 50,
+  "n_warmup": 20,
+  "n_repeats": 300
  },
  "seeds": {
   "42": {
@@ -151,7 +151,7 @@
    }
   }
  },
- "resmi": {
+ "official": {
   "params": 269675,
   "macs": 19857408.0,
   "bytes": 1093224,

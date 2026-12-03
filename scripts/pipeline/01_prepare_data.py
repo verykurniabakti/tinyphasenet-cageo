@@ -30,7 +30,7 @@ def eval_window_start(rng, kind, p_sample, npts):
 
 
 def prepare_stead(rng):
-    print("[STEAD] membaca metadata...")
+    print("[STEAD] reading metadata...")
     cols = ['trace_name', 'trace_category', 'p_status', 's_status', 'source_distance_km',
             'source_magnitude', 'p_arrival_sample', 's_arrival_sample']
     df = pd.read_csv(C.STEAD_CSV, usecols=cols, low_memory=False)
@@ -40,7 +40,7 @@ def prepare_stead(rng):
             (df.source_magnitude >= 1.0) & (df.source_magnitude <= 5.0) &
             df.p_arrival_sample.notna() & df.s_arrival_sample.notna()]
     noise = df[df.trace_category == 'noise']
-    print(f"[STEAD] kandidat: {len(eq)} earthquakes, {len(noise)} noise")
+    print(f"[STEAD] candidates: {len(eq)} earthquakes, {len(noise)} noise")
     eq = eq.sample(n=C.N_EQ, random_state=C.SEED)
     noise = noise.sample(n=C.N_NOISE, random_state=C.SEED)
 
@@ -61,7 +61,7 @@ def prepare_stead(rng):
 
     out = np.lib.format.open_memmap(os.path.join(C.DATA_DIR, 'stead_z.npy'), mode='w+',
                                     dtype=np.float32, shape=(len(meta), C.STEAD_NPTS))
-    print(f"[STEAD] mengekstrak kanal Z {len(meta)} trace...")
+    print(f"[STEAD] extracting the Z channel of {len(meta)} traces...")
     with h5py.File(C.STEAD_HDF5, 'r') as hf:
         g = hf['data']
         for i, name in enumerate(meta.trace_name):
@@ -83,20 +83,20 @@ def instance_z_index(group, df, n_check=50):
         rms = np.sqrt(np.mean((w - w.mean(axis=1, keepdims=True)) ** 2, axis=1))
         hits.append(int(np.argmin(np.abs(rms - row.trace_Z_rms_counts))))
     idx = int(np.bincount(hits).argmax())
-    print(f"[INSTANCE] indeks kanal Z = {idx} (cocok {hits.count(idx)}/{len(hits)} trace)")
+    print(f"[INSTANCE] Z channel index = {idx} (matches {hits.count(idx)}/{len(hits)} traces)")
     return idx
 
 
 def prepare_instance(rng):
     rms_cols = ['trace_E_rms_counts', 'trace_N_rms_counts', 'trace_Z_rms_counts']
-    print("[INSTANCE] membaca metadata event...")
+    print("[INSTANCE] reading event metadata...")
     eq = pd.read_csv(C.INSTANCE_EQ_CSV, low_memory=False,
                      usecols=['trace_name', 'station_channels', 'trace_P_arrival_sample'] + rms_cols)
     eq = eq[eq.station_channels.isin(C.VELOCIMETER_CHANNELS) & eq.trace_P_arrival_sample.notna() &
             (eq.trace_P_arrival_sample >= C.P_POS_MAX) &
             (eq.trace_P_arrival_sample - C.P_POS_MIN + C.WINDOW <= C.INSTANCE_NPTS)]
     eq = eq.sample(n=C.N_INSTANCE_EQ, random_state=C.SEED)
-    print("[INSTANCE] membaca metadata noise...")
+    print("[INSTANCE] reading noise metadata...")
     no = pd.read_csv(C.INSTANCE_NOISE_CSV, low_memory=False,
                      usecols=['trace_name', 'station_channels'] + rms_cols)
     no = no[no.station_channels.isin(C.VELOCIMETER_CHANNELS)]
@@ -116,7 +116,7 @@ def prepare_instance(rng):
             part = meta[meta.source == source]
             z = instance_z_index(g, part)
             assert z == 2, "INSTANCE channel order does not match the assumed E,N,Z"
-            print(f"[INSTANCE] mengekstrak {len(part)} trace {source}...")
+            print(f"[INSTANCE] extracting {len(part)} traces {source}...")
             for i, name in zip(part.index, part.trace_name):
                 w = g[name][:]
                 assert w.shape == (3, C.INSTANCE_NPTS), (name, w.shape)
@@ -131,4 +131,4 @@ if __name__ == '__main__':
     rng = np.random.default_rng(C.SEED)
     prepare_stead(rng)
     prepare_instance(rng)
-    print("SELESAI.")
+    print("DONE.")

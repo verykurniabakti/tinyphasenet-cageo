@@ -11,5 +11,5 @@ out = {}
 for fn, fmt in (('dot_fp32', 'fp32'), ('dot_16x8', '16x8'), ('dot_int8', 'int8')):
     body = asm.split(fn + ':')[1].split('retw.n')[0]; m = re.search(r'\tloop\t[^\n]*\n(.*?)\n\s*\.L\d+_LEND:', body, re.S)
     ins = [l.split()[0] for l in m.group(1).split('\n') if l.strip() and not l.strip().startswith('.')]
-    out[fmt] = dict(instruksi_per_mac=len(ins), badan=ins); print(fmt, len(ins), ins)
-json.dump(dict(platform='ESP32-S3 (Xtensa LX7), hitungan statis hasil kompilasi', catatan='batas bawah siklus; bukan simulator', hasil=out), open('results/final/xtensa_instructions.json', 'w'), indent=1)
+    out[fmt] = dict(instructions_per_mac=len(ins), body=ins); print(fmt, len(ins), ins)
+json.dump(dict(platform='ESP32-S3 (Xtensa LX7), static count from the compiled code', note='lower bound of the cycles; not a simulator', results=out), open('results/final/xtensa_instructions.json', 'w'), indent=1)

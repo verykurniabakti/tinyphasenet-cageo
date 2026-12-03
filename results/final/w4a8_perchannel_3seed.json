@@ -3,10 +3,10 @@
   "42": {
    "pc": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.70703125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9417825347604282,
       "f1": 0.8724459065004866,
@@ -31,10 +31,10 @@
    },
    "pcmse": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.5234375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9373812143643093,
       "f1": 0.8307255884047693,
@@ -59,10 +59,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29912,
+    "n_weights_4bit": 29912,
     "bytes_packed": 60164,
     "thr": 0.37109375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.943483044913474,
       "f1": 0.8092316931920553,
@@ -87,10 +87,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 83592,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 68617,
     "thr": 0.373748779296875,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.8970691207362209,
       "f1": 0.8993180906538308,
@@ -117,10 +117,10 @@
   "43": {
    "pc": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.99609375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 1.0,
       "f1": 0.6666444385169378,
@@ -145,10 +145,10 @@
    },
    "pcmse": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.01171875,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9933980194058217,
       "f1": 0.6668457277152929,
@@ -173,10 +173,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29912,
+    "n_weights_4bit": 29912,
     "bytes_packed": 60164,
     "thr": 0.00390625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9728918675602681,
       "f1": 0.6774159846769982,
@@ -201,10 +201,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 83360,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 68385,
     "thr": 0.036468505859375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.8839651895568671,
       "f1": 0.7797926318111627,
@@ -231,10 +231,10 @@
   "44": {
    "pc": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.98046875,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9369810943282985,
       "f1": 0.8386230359461031,
@@ -259,10 +259,10 @@
    },
    "pcmse": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 60145,
     "thr": 0.9609375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9008702610783235,
       "f1": 0.8573060447405998,
@@ -287,10 +287,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 75120,
-    "n_bobot_4bit": 29912,
+    "n_weights_4bit": 29912,
     "bytes_packed": 60164,
     "thr": 0.81640625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9223767130139042,
       "f1": 0.8802863961813844,
@@ -315,10 +315,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 83592,
-    "n_bobot_4bit": 29951,
+    "n_weights_4bit": 29951,
     "bytes_packed": 68617,
     "thr": 0.09661865234375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9499849954986496,
       "f1": 0.9496525173741313,
@@ -347,10 +347,10 @@
   "42": {
    "pc": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.1953125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.976592977893368,
       "f1": 0.9745458175284487,
@@ -375,10 +375,10 @@
    },
    "pcmse": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.03515625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9694908472541762,
       "f1": 0.9659158859876419,
@@ -403,10 +403,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106840,
+    "n_weights_4bit": 106840,
     "bytes_packed": 115332,
     "thr": 0.05859375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9736921076322896,
       "f1": 0.9719420868696953,
@@ -431,10 +431,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 180592,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 127138,
     "thr": 0.04736328125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9768930679203761,
       "f1": 0.9747479788402037,
@@ -461,10 +461,10 @@
   "43": {
    "pc": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.0078125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9044713414024207,
       "f1": 0.8918039254364336,
@@ -489,10 +489,10 @@
    },
    "pcmse": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.078125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9328798639591878,
       "f1": 0.9050414867290989,
@@ -517,10 +517,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106840,
+    "n_weights_4bit": 106840,
     "bytes_packed": 115332,
     "thr": 0.0234375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.952185655696709,
       "f1": 0.8800443766467896,
@@ -545,10 +545,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 180592,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 127138,
     "thr": 0.02447509765625,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9515854756426928,
       "f1": 0.8956362095749189,
@@ -575,10 +575,10 @@
   "44": {
    "pc": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.0078125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9255776733019906,
       "f1": 0.8582691772562843,
@@ -603,10 +603,10 @@
    },
    "pcmse": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 115298,
     "thr": 0.0859375,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9713914174252276,
       "f1": 0.9642059276175348,
@@ -631,10 +631,10 @@
    },
    "pcmse_mix": {
     "bytes_int8": 168752,
-    "n_bobot_4bit": 106840,
+    "n_weights_4bit": 106840,
     "bytes_packed": 115332,
     "thr": 0.05078125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9764929478843654,
       "f1": 0.96443390634262,
@@ -659,10 +659,10 @@
    },
    "pcmse_a16": {
     "bytes_int8": 180592,
-    "n_bobot_4bit": 106909,
+    "n_weights_4bit": 106909,
     "bytes_packed": 127138,
     "thr": 0.093536376953125,
-    "kualitas": {
+    "quality": {
      "stead_test": {
       "recall": 0.9726918075422627,
       "f1": 0.970023442565714,

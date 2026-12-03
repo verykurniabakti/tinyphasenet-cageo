@@ -17,9 +17,9 @@ import tensorflow as tf
 import config as C
 
 MODELS = {'1ch_depthwise': ('models/svariants/s10_w1_seed42.keras', 1, ('hw_3seed.json', '1ch_fp32')),
-          '1ch_standar': ('models/ablation_final/standard_seed42.keras', 1, ('hw_standard_3seed.json', '1ch')),
+          '1ch_standard': ('models/ablation_final/standard_seed42.keras', 1, ('hw_standard_3seed.json', '1ch')),
           '3ch_depthwise': ('models/ablation_final/pndw_seed42.keras', 3, ('hw_3seed.json', '3ch_fp32')),
-          '3ch_standar': ('models/ablation_final/pn_seed42.keras', 3, ('hw_standard_3seed.json', '3ch'))}
+          '3ch_standard': ('models/ablation_final/pn_seed42.keras', 3, ('hw_standard_3seed.json', '3ch'))}
 
 
 def tflite_float32(path, K):
@@ -28,7 +28,7 @@ def tflite_float32(path, K):
     return tf.lite.TFLiteConverter.from_concrete_functions([conc], m).convert()
 
 
-def rencana(blob, seri_menurun=True):
+def plan(blob, descending_series=True):
     it = tf.lite.Interpreter(model_content=blob, experimental_op_resolver_type=tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES); it.allocate_tensors()
     ops = it._get_ops_details(); det = {d['index']: d for d in it.get_tensor_details()}
     ins = {d['index'] for d in it.get_input_details()}; outs = {d['index'] for d in it.get_output_details()}
@@ -40,26 +40,26 @@ def rencana(blob, seri_menurun=True):
     for t in outs: last[t] = len(ops)
     bufs = []
     for t, f in first.items():
-        d = det[t]; ukuran = (int(np.prod(d['shape'])) * np.dtype(d['dtype']).itemsize + 15) // 16 * 16
-        bufs.append(dict(t=t, size=ukuran, f=f, l=last.get(t, f)))
-    bufs.sort(key=lambda b: (-b['size'], -b['t'] if seri_menurun else b['t'])); ditempatkan = []; kepala = 0
+        d = det[t]; size = (int(np.prod(d['shape'])) * np.dtype(d['dtype']).itemsize + 15) // 16 * 16
+        bufs.append(dict(t=t, size=size, f=f, l=last.get(t, f)))
+    bufs.sort(key=lambda b: (-b['size'], -b['t'] if descending_series else b['t'])); ditempatkan = []; overhead = 0
     for b in bufs:
         ov = sorted((p['off'], p['off'] + p['size']) for p in ditempatkan if not (p['l'] < b['f'] or b['l'] < p['f']))
         off = 0
         for s, e in ov:
             if s - off >= b['size']: break
             off = max(off, e)
-        b['off'] = off; ditempatkan.append(b); kepala = max(kepala, off + b['size'])
-    batas_bawah = max(sum(b['size'] for b in bufs if b['f'] <= k <= b['l']) for k in range(len(ops) + 1))
-    return len(ops), len(bufs), batas_bawah, kepala
+        b['off'] = off; ditempatkan.append(b); overhead = max(overhead, off + b['size'])
+    lower_bound = max(sum(b['size'] for b in bufs if b['f'] <= k <= b['l']) for k in range(len(ops) + 1))
+    return len(ops), len(bufs), lower_bound, overhead
 
 
 out = {}
 print(f"{'model':14s} {'operator':>8s} {'buffer':>6s} {'lower bound':>12s} {'simulated head':>16s} {'(ascending id)':>12s} {'measured':>9s} {'difference':>8s}")
 for nm, (path, K, (jf, key)) in MODELS.items():
     blob = tflite_float32(path, K)
-    n, nb, lb, kep = rencana(blob); _, _, _, kep_naik = rencana(blob, seri_menurun=False)
-    h = json.load(open('results/final/' + jf)); ukur = (h[key]['rerata']['arena_kb'])
-    out[nm] = dict(operator=n, buffer=nb, batas_bawah_kb=lb / 1024, kepala_simulasi_kb=kep / 1024, kepala_seri_naik_kb=kep_naik / 1024, arena_terukur_kb=ukur, selisih_kb=ukur - kep / 1024)
-    print(f"{nm:14s} {n:8d} {nb:6d} {lb / 1024:10.1f} KB {kep / 1024:12.1f} KB {kep_naik / 1024:9.1f} KB {ukur:7.1f} KB {ukur - kep / 1024:6.1f} KB")
+    n, nb, lb, overhead = plan(blob); _, _, _, overhead_ascending = plan(blob, descending_series=False)
+    h = json.load(open('results/final/' + jf)); measured = (h[key]['mean']['arena_kb'])
+    out[nm] = dict(operator=n, buffer=nb, lower_bound_kb=lb / 1024, overhead_simulated_kb=overhead / 1024, overhead_ascending_kb=overhead_ascending / 1024, arena_measured_kb=measured, difference_kb=measured - overhead / 1024)
+    print(f"{nm:14s} {n:8d} {nb:6d} {lb / 1024:10.1f} KB {overhead / 1024:12.1f} KB {overhead_ascending / 1024:9.1f} KB {measured:7.1f} KB {measured - overhead / 1024:6.1f} KB")
 json.dump(out, open('results/final/tflm_planner_simulation.json', 'w'), indent=1)

@@ -4,6 +4,9 @@ Code, trained models, device logs and result files behind the manuscript on a de
 standard-convolution counterpart (PhaseNet), compressed with post-training quantization and measured on an ESP32-S3 microcontroller
 (accuracy on STEAD, INSTANCE, ETHZ and TXED; latency and energy on the device and in simulation).
 
+**Documentation:** [docs/USAGE.md](docs/USAGE.md) is the user guide (inputs, outputs, options and expected behaviour of every script) and
+[docs/TUTORIAL.md](docs/TUTORIAL.md) walks through the typical use cases (pick P and S on your own trace, recompute the device summaries, re-run the simulations, re-run the accuracy experiments, rebuild the firmware). [CHANGELOG.md](CHANGELOG.md) lists the changes between versions.
+
 ## Quick check without any dataset
 
 ```
@@ -28,6 +31,7 @@ and checks that the output has shape (1, 3072, 3), is finite, sums to about one 
 | `supplement/` | `per_seed_results.csv`: device measurements for each seed, with mean and sample standard deviation |
 | `data/` | `test_windows_100.csv`: the 100 STEAD test windows run on the device (trace name, label, start sample) |
 | `tests/` | the synthetic smoke test |
+| `docs/` | user guide and tutorial |
 
 ## Environment
 
@@ -44,7 +48,7 @@ Run every script from the repository root and put `scripts/core` on the path, fo
 3. **MACs and FLOPs:** `PYTHONPATH=scripts/core python3 scripts/analysis/202_mac_flops.py` (TensorFlow) reproduces `mac_flops.json`.
 4. **Accuracy, quantization and picking** (needs the datasets, see Data): `scripts/pipeline/` holds the steps in numerical order: `01_prepare_data.py`, `02_train.py`, `03_convert_int8.py`, `04_evaluate.py`; the final models and their quantization (`87_`, `89_`, `90_`, `151_`, `159_`, `161_`, `199_`); and the arrival-time picking of all formats (`197_picking_formats.py`). The outputs are the JSON files in `results/final/` and `results/`.
 
-On 3 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 3 were run from this layout and reproduced the shipped JSON files exactly.
+On 4 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 3 were run from this layout and reproduced the shipped JSON files exactly (`209_` byte for byte with NumPy 2.5; with NumPy 1.26.4 the last digit of a few floating-point values differs, relative difference below 1e-15).
 
 ## Rebuilding the firmware and repeating the measurements
 
@@ -68,6 +72,8 @@ No seismic waveform is redistributed. They come from public datasets that must b
 `data/test_windows_100.csv` lists the 100 STEAD windows run on the device. They are drawn by `select()` in `scripts/pipeline/10_make_hw_eval_inputs.py` (windows of the STEAD test split without a flat trace; 50 noise and 50 earthquake windows; fixed seed).
 
 ## Known limitations
+
+- **Language of the device logs.** The ESP32-S3 firmware prints its report in Indonesian and the shipped raw logs (`firmware/results_hw/`, file names beginning with `sesi_`, meaning session) were recorded with it. `scripts/analysis/summarize_device_logs.py` matches those labels; a glossary is in `docs/USAGE.md`. All Python code, comments and result files are in English.
 
 - `hw_eval_3ch_100.h` (the 100 three-channel STEAD windows) has no generating script in the authors' working repository, so the environments `3ch_16x8` and `3ch_int8` cannot be rebuilt from scratch from this repository; the device logs of those configurations are included.
 - The firmware model headers are generated from the models in `models/` by the `make_fw` scripts and are not included.

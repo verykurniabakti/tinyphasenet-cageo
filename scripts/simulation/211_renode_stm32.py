@@ -8,7 +8,7 @@ Prerequisites: renode, arm-none-eabi-gcc (brew install arm-none-eabi-gcc). Outpu
 import json, os, re, subprocess, tempfile
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '211_renode_stm32'); L = 256; REPS = (10, 30); KERN = {0: 'fp32', 1: '16x8', 2: 'int8'}
 SOFT = ['-mfloat-abi=soft']; HARD = ['-mfpu=fpv5-d16', '-mfloat-abi=hard']
-TARGET = {'STM32F103': ('cortex-m3', 'link.ld', 'stm32f103.repl', SOFT), 'RP2040 (pendekatan Cortex-M0)': ('cortex-m0', 'link_m0.ld', 'stm32g0.repl', SOFT), 'Teensy 4.1 (pendekatan i.MX RT1064)': ('cortex-m7', 'link_m7.ld', 'imxrt1064.repl', HARD), 'RP2350 (pendekatan Cortex-M33)': ('cortex-m33', 'link_m33.ld', 'stm32l552.repl', ['-mfpu=fpv5-sp-d16', '-mfloat-abi=hard']), 'RP2350 Hazard3 (pendekatan RV32IMAC)': ('rv32imac', 'link_rv.ld', 'sifive-fe310.repl', ['-march=rv32imac_zicsr_zifencei_zaamo_zalrsc', '-mabi=ilp32'])}
+TARGET = {'STM32F103': ('cortex-m3', 'link.ld', 'stm32f103.repl', SOFT), 'RP2040 (Cortex-M0 approximation)': ('cortex-m0', 'link_m0.ld', 'stm32g0.repl', SOFT), 'Teensy 4.1 (i.MX RT1064 approximation)': ('cortex-m7', 'link_m7.ld', 'imxrt1064.repl', HARD), 'RP2350 (Cortex-M33 approximation)': ('cortex-m33', 'link_m33.ld', 'stm32l552.repl', ['-mfpu=fpv5-sp-d16', '-mfloat-abi=hard']), 'RP2350 Hazard3 (RV32IMAC approximation)': ('rv32imac', 'link_rv.ld', 'sifive-fe310.repl', ['-march=rv32imac_zicsr_zifencei_zaamo_zalrsc', '-mabi=ilp32'])}
 RVGCC = os.path.expanduser('~/.platformio/packages/toolchain-riscv32-esp/bin/riscv32-esp-elf-gcc')   # GCC 15.2.0 (esp-15.2.0_20251204); multilib rv32imac soft-float
 RESC = {'cortex-m33': 'run_m33.resc'}   # M33: flash at 0x08000000, VTOR set
 resc_of = lambda cpu: os.path.abspath(os.path.join(D, RESC.get(cpu, 'run_one.resc')))
@@ -23,6 +23,6 @@ with tempfile.TemporaryDirectory() as T:
             subprocess.run(([RVGCC, *fl] if cpu.startswith('rv32') else ['arm-none-eabi-gcc', f'-mcpu={cpu}', '-mthumb', *fl]) + ['-O2', '-ffreestanding', '-nostdlib', f'-DKERNEL={k}', f'-DREP={r}', '-T', os.path.join(D, ld), os.path.join(D, 'bench.c'), '-lgcc', '-o', elf], check=True)
             o = subprocess.run(['renode', '--disable-xwt', '--console', '-e', f'$elf=@{elf}; $platform=@platforms/cpus/{repl}; include @{resc_of(cpu)}'], capture_output=True, text=True, timeout=180).stdout
             n[r] = int(re.findall(r'0x0000000000[0-9A-F]+', o)[-1], 16)
-        ipm = (n[REPS[1]] - n[REPS[0]]) / ((REPS[1] - REPS[0]) * L); out[nm] = dict(instruksi=n, instruksi_per_mac=ipm); print(f'{tname:30s} {nm:5s} {ipm:6.2f} instructions/MAC  ({n})')
+        ipm = (n[REPS[1]] - n[REPS[0]]) / ((REPS[1] - REPS[0]) * L); out[nm] = dict(instructions=n, instructions_per_mac=ipm); print(f'{tname:30s} {nm:5s} {ipm:6.2f} instructions/MAC  ({n})')
     ALL[tname] = out
-json.dump(dict(platform='Renode 1.17.0, soft-float', catatan='instruksi, bukan siklus; batas bawah siklus', hasil=ALL), open('results/final/renode_stm32.json', 'w'), indent=1)
+json.dump(dict(platform='Renode 1.17.0, soft-float', note='instructions, not cycles; lower bound of the cycles', results=ALL), open('results/final/renode_stm32.json', 'w'), indent=1)

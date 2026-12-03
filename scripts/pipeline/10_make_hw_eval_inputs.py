@@ -83,17 +83,17 @@ def build(name, meta, z, thresholds, sos):
         f.write('const int HW_EVAL_START[HW_N] = {' + ', '.join(map(str, starts)) + '};\n')
         f.write('const int HW_OFFSET[HW_N] = {' + ', '.join(map(str, offs)) + '};\n')
         f.write('const float HW_SCALE[HW_N] = {' + ', '.join(mk.c_float(v) for v in scale) + '};\n')
-        f.write('// rata-rata trace PENUH (setelah dekuantisasi), dipakai STA/LTA seperti di Python\n')
+        f.write('// mean of the FULL trace (after dequantization), used by STA/LTA as in Python\n')
         f.write('const float HW_MEAN[HW_N] = {' + ', '.join(mk.c_float(v) for v in means) + '};\n')
         f.write(f'const int HW_NSOS = {len(sos)};\n')
         f.write('const float HW_SOS[HW_NSOS][6] = {\n' +
                 ',\n'.join('  {' + ', '.join(mk.c_float(v) for v in row) + '}' for row in sos) + '\n};\n')
         f.write(f'const int HW_PRE_NSOS = {len(PREFILTER_SOS)};\n')
-        f.write('// bandpass kausal 1-45 Hz untuk input TinyPhaseNet (setara prapemrosesan STEAD)\n')
+        f.write('// causal band-pass 1-45 Hz for the TinyPhaseNet input (equivalent to the STEAD preprocessing)\n')
         f.write('const float HW_PRE_SOS[HW_PRE_NSOS][6] = {\n' +
                 ',\n'.join('  {' + ', '.join(mk.c_float(v) for v in row) + '}' for row in PREFILTER_SOS) + '\n};\n')
         for tag, method in METHODS.items():
-            f.write(f'const float HW_THR_{tag} = {mk.c_float(thresholds[method])};  // dari split val STEAD\n')
+            f.write(f'const float HW_THR_{tag} = {mk.c_float(thresholds[method])};  // from the STEAD validation split\n')
             f.write(f'const float HW_PY_{tag}[HW_N] = {{' + ', '.join(mk.c_float(v) for v in py[tag]) + '};\n')
         f.write(f'const int16_t HW_DATA[{len(flat)}] = {{\n' + mk.c_array(flat, 20, str) + '\n};\n')
     ref = {METHODS[t]: metrics(labels, py[t], thresholds[METHODS[t]]) for t in METHODS}
@@ -115,4 +115,4 @@ if __name__ == '__main__':
         out[name] = build(name, meta, z, thresholds, sos)
     with open(os.path.join(C.RESULTS_DIR, 'hw_eval_python_ref.json'), 'w') as f:
         json.dump(out, f, indent=2)
-    print("SELESAI.")
+    print("DONE.")

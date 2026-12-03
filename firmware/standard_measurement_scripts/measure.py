@@ -8,4 +8,4 @@ with open(out, 'w') as f:
         if not line: continue
         txt = line.decode('utf-8', errors='replace'); f.write(txt); f.flush()
         if any(m in txt for m in marks): ok = True; break
-ser.close(); print('SELESAI' if ok else 'TIMEOUT', round(time.time() - t0), 's')
+ser.close(); print('DONE' if ok else 'TIMEOUT', round(time.time() - t0), 's')

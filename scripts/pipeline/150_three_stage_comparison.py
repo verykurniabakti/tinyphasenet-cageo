@@ -4,14 +4,14 @@ Step 150 (answer to the advisor's question, Phase 1): three-stage comparison of 
 Seeds 42, 43, 44 (the standard model only exists for those three seeds; the same final recipe, 89_train_ablation_final.py).
 Contents: (a) parameters, MACs, TFLite file size; (b) latency per window (TFLite, one thread, without and with the built-in delegate); (c) quality from results already measured on this computer
 (results/ablation_final/eval_standard.json, results/final/quant16x8_per_seed.json; threshold from the STEAD validation of each model, protocol 81_/87_/90_).
-Output: results/final/three_stage_comparison.json; _out/reply_phase1/{numbers_reply.tex, tabel/tab_arsitektur.tex, tab_kualitas.tex, tab_waktu.tex}.
-Usage: python 150_three_stage_comparison.py [ukur]   (without an argument it only builds the tables from the existing JSON; 'ukur' runs the latency and size measurements)
+Output: results/final/three_stage_comparison.json; _out/reply_phase1/{numbers_reply.tex, tables/tab_architecture.tex, tab_quality.tex, tab_time.tex}.
+Usage: python 150_three_stage_comparison.py [measured]   (without an argument it only builds the tables from the existing JSON; 'measured' runs the latency and size measurements)
 """
 import os, sys, json, re, time, platform, statistics as st
 import numpy as np
 
 OUT_JSON = 'results/final/three_stage_comparison.json'; OUT = '_out/reply_phase1'; SEEDS = [42, 43, 44]
-STAGES = [('standard', '1 Standar'), ('separable', '2 \\emph{Separable}'), ('q16x8', '3 \\emph{Separable} 16x8')]
+STAGES = [('standard', '1 Standard'), ('separable', '2 \\emph{Separable}'), ('q16x8', '3 \\emph{Separable} 16x8')]
 N_WIN, N_WARM, N_REP = 50, 20, 300
 
 
@@ -47,7 +47,7 @@ def measure():
             if r >= N_WARM: t.append(dt)
         return dict(median=float(np.median(t)), q1=float(np.percentile(t, 25)), q3=float(np.percentile(t, 75)))
 
-    res = dict(maquina=dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_jendela=N_WIN, n_pemanasan=N_WARM, n_ulang=N_REP), seeds={})
+    res = dict(machine=dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_windows=N_WIN, n_warmup=N_WARM, n_repeats=N_REP), seeds={})
     for sd in SEEDS:
         r = {}
         mods = {'standard': f'models/ablation_final/standard_seed{sd}.keras', 'separable': f'models/svariants/s10_w1_seed{sd}.keras'}
@@ -84,7 +84,7 @@ def tables():
         v = [S[sd][key] for sd in SEEDS]; wbits = {'standard': ('32', '32'), 'separable': ('32', '32'), 'q16x8': ('8', '16')}[key]
         rows += f"{lab} & {v[0]['params']:,} & {v[0]['macs']/1e6:.2f} & {wbits[0]} / {wbits[1]} & {st.mean(x['bytes'] for x in v)/1024:.1f} \\\\\n".replace(',', '_')
         mm(('sz' + key).replace('q16x8', 'Qq'), f"{st.mean(x['bytes'] for x in v)/1024:.1f}"); mm(('pr' + key).replace('q16x8', 'Qq'), f"{v[0]['params']:,}".replace(',', '_')); mm(('mc' + key).replace('q16x8', 'Qq'), f"{v[0]['macs']/1e6:.2f}")
-    # kualitas
+    # quality
     rq = ''
     for d, dl in dsets:
         for j, (key, lab) in enumerate(STAGES):
@@ -108,17 +108,17 @@ def tables():
     mm('redSzSepQ', f"{100*(1-sz['q16x8']/sz['separable']):.1f}"); mm('redSzStdSep', f"{100*(1-sz['separable']/sz['standard']):.1f}"); mm('redSzStdQ', f"{100*(1-sz['q16x8']/sz['standard']):.1f}")
     mm('lRatioQSep', f"{st.mean(S[sd]['q16x8']['lat_ref']['median'] for sd in SEEDS)/st.mean(S[sd]['separable']['lat_ref']['median'] for sd in SEEDS):.1f}")
     dF = {k: st.mean(qual[k]['stead_test']['f1']) for k, _ in STAGES}; mm('dFStdSep', f"{dF['standard']-dF['separable']:.1f}"); mm('dFSepQMax', f"{max(abs(st.mean(qual['q16x8'][d]['f1'])-st.mean(qual['separable'][d]['f1'])) for d, _ in dsets):.2f}")
-    raw = {'cpuName': res['maquina']['cpu'], 'tfVer': res['maquina']['tf'], 'nRep': str(res['maquina']['n_ulang']), 'nWin': str(res['maquina']['n_jendela']), 'nWarm': str(res['maquina']['n_pemanasan'])}
+    raw = {'cpuName': res['machine']['cpu'], 'tfVer': res['machine']['tf'], 'nRep': str(res['machine']['n_repeats']), 'nWin': str(res['machine']['n_windows']), 'nWarm': str(res['machine']['n_warmup'])}
     raw.update({'barstandard': f"{4.0*sz['standard']/mx:.3f}", 'barseparable': f"{4.0*sz['separable']/mx:.3f}", 'barQq': f"{4.0*sz['q16x8']/mx:.3f}"})   # bar width (cm) in the figure, decimal point for TikZ
-    os.makedirs(f'{OUT}/tabel', exist_ok=True)
-    for nm, body in (('tab_arsitektur', rows), ('tab_kualitas', rq), ('tab_waktu', rt)):
+    os.makedirs(f'{OUT}/tables', exist_ok=True)
+    for nm, body in (('tab_architecture', rows), ('tab_quality', rq), ('tab_time', rt)):
         txt = fixdec(body)
-        open(f'{OUT}/tabel/{nm}.tex', 'w').write(txt + '\\bottomrule\n')
+        open(f'{OUT}/tables/{nm}.tex', 'w').write(txt + '\\bottomrule\n')
     num = fixdec(''.join(f'\\newcommand{{\\j{k}}}{{{v}}}\n' for k, v in mac.items()))
     num += ''.join(f'\\newcommand{{\\j{k}}}{{{v}}}\n' for k, v in raw.items())
     open(f'{OUT}/numbers_reply.tex', 'w').write('% Generated by 150_three_stage_comparison.py\n' + num); print('ok', len(mac) + len(raw), 'makro')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == 'ukur': measure()
+    if len(sys.argv) > 1 and sys.argv[1] == 'measured': measure()
     tables()

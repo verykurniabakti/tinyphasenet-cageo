@@ -45,7 +45,7 @@ meta, z = load_stead()
 seq = Seq(meta[meta.split == 'train'], z, seed=seed)
 val_meta = meta[meta.split == 'val']
 X_val, _, Y_val = eval_windows(val_meta, z, with_targets=True, prefilter_input=False)
-Yv_s = np.stack([Y_val[:, :, 0], np.zeros_like(Y_val[:, :, 0]), Y_val[:, :, 2]], -1)  # nao usado
+Yv_s = np.stack([Y_val[:, :, 0], np.zeros_like(Y_val[:, :, 0]), Y_val[:, :, 2]], -1)  # not used
 model = create_tinyphasenet()
 model.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss=weighted_ce)
 EP = 25
@@ -62,7 +62,7 @@ else:
     model.fit(seq, validation_data=(X_val, Y_val), epochs=EP, callbacks=cbs, verbose=2)
     model = tf.keras.models.load_model(os.path.join(OUTM, tag + '.keras'), custom_objects={'weighted_ce': weighted_ce})
 
-# metrica de picking na VALIDACAO STEAD: janelas de terremoto com S dentro da janela; centro verdadeiro = argmax do alvo gaussiano
+# picking metric on the STEAD VALIDATION: earthquake windows with S inside the window; true centre = argmax of the Gaussian target
 prob = model.predict(X_val, batch_size=256, verbose=0)
 eq = (val_meta.label.to_numpy() == 1)
 res = {}

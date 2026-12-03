@@ -74,7 +74,7 @@ def scores_stalta(meta, z, bandpass, chunk=2000):
     return out
 
 
-# ---------- Metrik ----------
+# ---------- Metrics ----------
 def pick_threshold(y, s):
     """Maximum-F1 threshold on val; decision rule: score >= threshold (the same as precision_recall_curve)."""
     p, r, t = precision_recall_curve(y, s)
@@ -125,7 +125,7 @@ if __name__ == '__main__':
 
     scores, labels = {}, {}
     for name, (meta, z) in sets.items():
-        print(f"[{name}] {len(meta)} jendela")
+        print(f"[{name}] {len(meta)} windows")
         X, y = eval_windows(meta, z)
         labels[name] = y
         scores[(name, 'TinyPhaseNet Float32')] = scores_keras(keras_model, X)
@@ -158,4 +158,4 @@ if __name__ == '__main__':
                         **{f"{s}|label": v for s, v in labels.items()})
     pd.set_option('display.width', 200)
     print(df[['set', 'method', 'threshold', 'precision', 'recall', 'f1', 'accuracy', 'fpr']].round(4))
-    print("SELESAI.")
+    print("DONE.")

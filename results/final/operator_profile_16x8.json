@@ -2,12 +2,12 @@
  "1ch": [
   {
    "layer": "separable_conv1d",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     3072,
     1
    ],
-   "keluar": [
+   "output": [
     768,
     8
    ],
@@ -29,12 +29,12 @@
   },
   {
    "layer": "separable_conv1d_1",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     768,
     8
    ],
-   "keluar": [
+   "output": [
     192,
     16
    ],
@@ -56,12 +56,12 @@
   },
   {
    "layer": "separable_conv1d_2",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     192,
     16
    ],
-   "keluar": [
+   "output": [
     48,
     32
    ],
@@ -83,12 +83,12 @@
   },
   {
    "layer": "separable_conv1d_3",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     48,
     32
    ],
-   "keluar": [
+   "output": [
     12,
     64
    ],
@@ -110,12 +110,12 @@
   },
   {
    "layer": "separable_conv1d_4",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     12,
     64
    ],
-   "keluar": [
+   "output": [
     12,
     64
    ],
@@ -137,12 +137,12 @@
   },
   {
    "layer": "conv1d_transpose",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     12,
     64
    ],
-   "keluar": [
+   "output": [
     48,
     32
    ],
@@ -164,12 +164,12 @@
   },
   {
    "layer": "separable_conv1d_5",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     48,
     64
    ],
-   "keluar": [
+   "output": [
     48,
     32
    ],
@@ -191,12 +191,12 @@
   },
   {
    "layer": "conv1d_transpose_1",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     48,
     32
    ],
-   "keluar": [
+   "output": [
     192,
     16
    ],
@@ -218,12 +218,12 @@
   },
   {
    "layer": "separable_conv1d_6",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     192,
     32
    ],
-   "keluar": [
+   "output": [
     192,
     16
    ],
@@ -245,12 +245,12 @@
   },
   {
    "layer": "conv1d_transpose_2",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     192,
     16
    ],
-   "keluar": [
+   "output": [
     768,
     8
    ],
@@ -272,12 +272,12 @@
   },
   {
    "layer": "separable_conv1d_7",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     768,
     16
    ],
-   "keluar": [
+   "output": [
     768,
     8
    ],
@@ -299,12 +299,12 @@
   },
   {
    "layer": "conv1d_transpose_3",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     768,
     8
    ],
-   "keluar": [
+   "output": [
     3072,
     8
    ],
@@ -326,12 +326,12 @@
   },
   {
    "layer": "prob_output",
-   "tipe": "Conv1D",
-   "masuk": [
+   "type": "Conv1D",
+   "input": [
     3072,
     8
    ],
-   "keluar": [
+   "output": [
     3072,
     3
    ],
@@ -355,12 +355,12 @@
  "3ch": [
   {
    "layer": "input_conv",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     3072,
     3
    ],
-   "keluar": [
+   "output": [
     3072,
     8
    ],
@@ -382,12 +382,12 @@
   },
   {
    "layer": "down_conv1_1",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     3072,
     8
    ],
-   "keluar": [
+   "output": [
     3072,
     8
    ],
@@ -409,12 +409,12 @@
   },
   {
    "layer": "down_conv3_1",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     3072,
     8
    ],
-   "keluar": [
+   "output": [
     768,
     8
    ],
@@ -436,12 +436,12 @@
   },
   {
    "layer": "down_conv1_2",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     768,
     8
    ],
-   "keluar": [
+   "output": [
     768,
     16
    ],
@@ -463,12 +463,12 @@
   },
   {
    "layer": "down_conv3_2",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     768,
     16
    ],
-   "keluar": [
+   "output": [
     192,
     16
    ],
@@ -490,12 +490,12 @@
   },
   {
    "layer": "down_conv1_3",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     192,
     16
    ],
-   "keluar": [
+   "output": [
     192,
     32
    ],
@@ -517,12 +517,12 @@
   },
   {
    "layer": "down_conv3_3",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     192,
     32
    ],
-   "keluar": [
+   "output": [
     48,
     32
    ],
@@ -544,12 +544,12 @@
   },
   {
    "layer": "down_conv1_4",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     48,
     32
    ],
-   "keluar": [
+   "output": [
     48,
     64
    ],
@@ -571,12 +571,12 @@
   },
   {
    "layer": "down_conv3_4",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     48,
     64
    ],
-   "keluar": [
+   "output": [
     12,
     64
    ],
@@ -598,12 +598,12 @@
   },
   {
    "layer": "down_conv1_5",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     12,
     64
    ],
-   "keluar": [
+   "output": [
     12,
     128
    ],
@@ -625,12 +625,12 @@
   },
   {
    "layer": "up_conv0_4",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     12,
     128
    ],
-   "keluar": [
+   "output": [
     48,
     64
    ],
@@ -652,12 +652,12 @@
   },
   {
    "layer": "up_conv1_4",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     48,
     128
    ],
-   "keluar": [
+   "output": [
     48,
     64
    ],
@@ -679,12 +679,12 @@
   },
   {
    "layer": "up_conv0_3",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     48,
     64
    ],
-   "keluar": [
+   "output": [
     192,
     32
    ],
@@ -706,12 +706,12 @@
   },
   {
    "layer": "up_conv1_3",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     192,
     64
    ],
-   "keluar": [
+   "output": [
     192,
     32
    ],
@@ -733,12 +733,12 @@
   },
   {
    "layer": "up_conv0_2",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     192,
     32
    ],
-   "keluar": [
+   "output": [
     768,
     16
    ],
@@ -760,12 +760,12 @@
   },
   {
    "layer": "up_conv1_2",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     768,
     32
    ],
-   "keluar": [
+   "output": [
     768,
     16
    ],
@@ -787,12 +787,12 @@
   },
   {
    "layer": "up_conv0_1",
-   "tipe": "Conv1DTranspose",
-   "masuk": [
+   "type": "Conv1DTranspose",
+   "input": [
     768,
     16
    ],
-   "keluar": [
+   "output": [
     3072,
     8
    ],
@@ -814,12 +814,12 @@
   },
   {
    "layer": "up_conv1_1",
-   "tipe": "SeparableConv1D",
-   "masuk": [
+   "type": "SeparableConv1D",
+   "input": [
     3072,
     16
    ],
-   "keluar": [
+   "output": [
     3072,
     8
    ],
@@ -841,12 +841,12 @@
   },
   {
    "layer": "prob_output",
-   "tipe": "Conv1D",
-   "masuk": [
+   "type": "Conv1D",
+   "input": [
     3072,
     8
    ],
-   "keluar": [
+   "output": [
     3072,
     3
    ],

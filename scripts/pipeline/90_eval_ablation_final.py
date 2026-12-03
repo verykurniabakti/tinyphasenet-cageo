@@ -62,7 +62,7 @@ if ch == 1:
     # pattern of 81_: the windows of all sets stay in memory (1.2 GB), models are loaded ONE at a time (repeated load/delete per set leaks Metal GPU memory)
     W = {}
     for n in SET_NAMES:
-        swap_guard('jendela ' + n); W[n] = windows(n)
+        swap_guard('windows ' + n); W[n] = windows(n)
     for k, p in enumerate(paths):
         cf = f'results/ablation_final/cache_{group}_{k}.npz'
         if os.path.exists(cf):   # can be resumed: the result per model is saved

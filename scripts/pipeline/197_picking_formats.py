@@ -6,7 +6,7 @@ Recall@0.1 s and @0.5 s over ALL earthquake windows (P) or windows with S inside
 Locked evaluation windows (column eval_start, the same for one channel and three channels; three channels with the 1-45 Hz prefilter as in 159_).
 Model sources: Keras (standard, pn, depthwise Float32) and TFLite (models/final_16x8, models/final_16x8_pndw, models/quant_spectrum/{fam}_int8_seed*, {fam}_w4a8_pcmse_seed*).
 Thresholds: eval_standard.json / eval_pn.json ('threshold'), quant16x8_per_seed.json and quant16x8_pndw_per_seed.json ('thr_fp32', 'thr_16x8'), quantization_spectrum_3seed.json (int8 'thr'), w4a8_perchannel_3seed.json (pcmse 'thr').
-Output: results/final/picking_formatos_{1ch,3ch,1ch_3ch}.json (saved as each model finishes; existing ones are skipped); 198_ combines and builds the tables.
+Output: results/final/picking_formats_{1ch,3ch,1ch_3ch}.json (saved as each model finishes; existing ones are skipped); 198_ combines and builds the tables.
 Usage (from this folder): python 197_picking_formats.py [1ch|3ch] [--limit N]   (--limit: only the first N windows of each dataset, quick test; does not write the final result)
 Needs: the external SSD mounted (STEAD, INSTANCE, ETHZ data).
 """
@@ -19,9 +19,9 @@ import data as D
 import data3ch as D3
 
 FAMS = [a for a in sys.argv[1:] if a in ('1ch', '3ch')] or ['1ch', '3ch']
-BATAS = int(sys.argv[sys.argv.index('--batas') + 1]) if '--batas' in sys.argv else None
+LIMIT = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None
 SEEDS = [42, 43, 44]; SETS_T = ['stead_test', 'instance_test', 'ethz_test', 'txed_test']
-OUT = f"results/final/picking_formatos_{'_'.join(FAMS)}.json" if BATAS is None else '/tmp/picking_formatos_uji.json'   # one file per family that is run (parallel processes do not compete for a file)
+OUT = f"results/final/picking_formats_{'_'.join(FAMS)}.json" if LIMIT is None else '/tmp/picking_formats_test.json'   # one file per family that is run (parallel processes do not compete for a file)
 S = json.load(open('results/final/quantization_spectrum_3seed.json')); Wj = json.load(open('results/final/w4a8_perchannel_3seed.json'))
 Q = {'1ch': {int(k): v for k, v in json.load(open('results/final/quant16x8_per_seed.json')).items()}, '3ch': {int(k): v for k, v in json.load(open('results/final/quant16x8_pndw_per_seed.json')).items()}}
 TH = lambda fn: {int(e['model'].split('seed')[1].split('.')[0]): e['threshold'] for e in json.load(open(fn))}
@@ -65,7 +65,7 @@ def summ(res, n_total):
                 mean_ms=float(1000 * core.mean()) if len(core) else None, std_ms=float(1000 * core.std()) if len(core) else None)
 
 
-def avalia(pm, pp, sp, y, meta, thr, n):
+def evaluate_picking(pm, pp, sp, y, meta, thr, n):
     fired = pm >= thr; eq = (y == 1); p_true = (meta.p_arrival_sample - meta.eval_start).to_numpy(); mP = eq & fired
     d = {'P': summ((pp[mP] - p_true[mP]) / C.FS, int(eq.sum()))}
     tp = int((eq & fired & (np.abs((pp - p_true) / C.FS) <= 0.5)).sum()); fp = int(((~eq) & fired).sum()); fn = int(eq.sum()) - tp
@@ -76,7 +76,7 @@ def avalia(pm, pp, sp, y, meta, thr, n):
     return d
 
 
-res = json.load(open(OUT)) if (os.path.exists(OUT) and BATAS is None) else {}
+res = json.load(open(OUT)) if (os.path.exists(OUT) and LIMIT is None) else {}
 dropped = json.load(open(os.path.join(C.RESULTS_DIR, 'metrics.json')))['dropped_flat_windows']
 for fam in FAMS:
     if fam == '1ch':
@@ -89,7 +89,7 @@ for fam in FAMS:
         m, z = SETS[n]; SETS[n] = (m[~m.trace_name.isin(dropped[n])], z)
     for n in SETS_T:   # one dataset at a time (saves memory for three channels); all models and seeds are run on that window set
         meta, z = SETS[n]
-        if BATAS: meta = meta.iloc[:BATAS]
+        if LIMIT: meta = meta.iloc[:LIMIT]
         X, y = win(meta, z); t0 = time.time(); assert 'eval_start' in meta.columns
         for s in SEEDS:
             for key in KEYS:
@@ -99,7 +99,7 @@ for fam in FAMS:
                     mdl = tf.keras.models.load_model(KERAS[(fam, key)].format(s=s), compile=False); pm, pp, sp = curves_keras(mdl, X); del mdl; tf.keras.backend.clear_session()
                 else:
                     pm, pp, sp = curves_tflite(TFL[(fam, key)].format(s=s), X)
-                slot[n] = avalia(pm, pp, sp, y, meta, slot['threshold'], n)
+                slot[n] = evaluate_picking(pm, pp, sp, y, meta, slot['threshold'], n)
                 json.dump(res, open(OUT, 'w'), indent=1)
                 print(f"{fam} {n[:6]:6s} {key:8s} seed {s} P R@0,5 {100 * slot[n]['P']['recall_0p5']:.1f}" + (f" S R@0,5 {100 * slot[n]['S']['recall_0p5']:.1f}" if 'S' in slot[n] else '') + f"  ({time.time() - t0:.0f}s)", flush=True)
         del X; gc.collect()

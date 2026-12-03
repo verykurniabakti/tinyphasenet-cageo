@@ -1,10 +1,10 @@
 {
- "platform": "ESP32-S3 (Xtensa LX7), hitungan statis hasil kompilasi",
- "catatan": "batas bawah siklus; bukan simulator",
- "hasil": {
+ "platform": "ESP32-S3 (Xtensa LX7), static count from the compiled code",
+ "note": "lower bound of the cycles; not a simulator",
+ "results": {
   "fp32": {
-   "instruksi_per_mac": 5,
-   "badan": [
+   "instructions_per_mac": 5,
+   "body": [
     "lsi",
     "lsi",
     "addi.n",
@@ -13,8 +13,8 @@
    ]
   },
   "16x8": {
-   "instruksi_per_mac": 7,
-   "badan": [
+   "instructions_per_mac": 7,
+   "body": [
     "l8ui",
     "l16ui",
     "sext",
@@ -25,8 +25,8 @@
    ]
   },
   "int8": {
-   "instruksi_per_mac": 8,
-   "badan": [
+   "instructions_per_mac": 8,
+   "body": [
     "l8ui",
     "l8ui",
     "sext",

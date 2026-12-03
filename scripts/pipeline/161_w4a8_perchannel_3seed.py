@@ -103,7 +103,7 @@ def run_family(name, cfg, res):
     for sd in SEEDS:
         for v in VARIAN:
             m, nw = snap_model(cfg['sep'].format(sd=sd), 'pcmse' if v == 'pcmse_a16' else v); blob = (tflite_16x8 if v == 'pcmse_a16' else tflite_int8)(m, K, make_gen()); p = f'{MD}/{name}_w4a8_{v}_seed{sd}.tflite'; open(p, 'wb').write(blob)
-            paths[(sd, v)] = p; info[(sd, v)] = dict(bytes_int8=len(blob), n_bobot_4bit=int(nw), bytes_packed=int(len(blob) - nw // 2))
+            paths[(sd, v)] = p; info[(sd, v)] = dict(bytes_int8=len(blob), n_weights_4bit=int(nw), bytes_packed=int(len(blob) - nw // 2))
             del m; tf.keras.backend.clear_session(); gc.collect()
         print(name, 'seed', sd, 'dikonversi', {v: info[(sd, v)]['bytes_packed'] for v in VARIAN}, flush=True)
     scores = {k: {} for k in paths}; labels = {}
@@ -112,9 +112,9 @@ def run_family(name, cfg, res):
         for k, p in paths.items(): scores[k][n] = ev.scores_tflite(p, X)
         del X; gc.collect(); print(name, 'set', n, 'dinilai', flush=True)
     for (sd, v), sc in scores.items():
-        thr = ev.pick_threshold(labels['stead_val'], sc['stead_val']); r = R.setdefault(str(sd), {}).setdefault(v, {}); r.update(info[(sd, v)]); r['thr'] = float(thr); r['kualitas'] = {}
+        thr = ev.pick_threshold(labels['stead_val'], sc['stead_val']); r = R.setdefault(str(sd), {}).setdefault(v, {}); r.update(info[(sd, v)]); r['thr'] = float(thr); r['quality'] = {}
         for n in SET_NAMES[1:]:
-            mt = ev.metrics(labels[n], (sc[n] >= thr).astype(int)); r['kualitas'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr')}
+            mt = ev.metrics(labels[n], (sc[n] >= thr).astype(int)); r['quality'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr')}
     del sz; gc.collect()
 
 

@@ -19,7 +19,7 @@ INSTANCE_NOISE_HDF5 = os.environ.get('INSTANCE_NOISE_HDF5', 'data_external/Insta
 
 SEED = 42
 
-# --- Subset STEAD (gempa lokal kualitas analis + noise) ---
+# --- STEAD subset (local earthquakes with analyst picks + noise) ---
 N_EQ = 100_000
 N_NOISE = 100_000
 SPLIT = (0.8, 0.1, 0.1)                       # train / val / test
@@ -29,7 +29,7 @@ STEAD_NPTS = 6000
 N_INSTANCE_EQ = 10_000
 N_INSTANCE_NOISE = 10_000
 INSTANCE_NPTS = 12000
-VELOCIMETER_CHANNELS = ('HH', 'EH')           # HN/HL/EN = akselerometer, dikeluarkan
+VELOCIMETER_CHANNELS = ('HH', 'EH')           # HN/HL/EN = accelerometers, excluded
 
 # --- Cross-domain test: ETHZ (Swiss, SeisBench) ---
 ETHZ_DIR = os.environ.get('ETHZ_DIR', 'data_external/ethz')
@@ -41,7 +41,7 @@ ETHZ_NOISE_GAP = 500                          # noise window ends >= 5 s before 
 
 # --- Window & labels (PhaseNet: Zhu & Beroza 2019, GJI 216:261-273) ---
 FS = 100.0
-WINDOW = 3072                                 # 30,72 s, habis dibagi 4^4
+WINDOW = 3072                                 # 30.72 s, divisible by 4^4
 # The P onset in STEAD is always at sample 400-1000 from the start of the trace, so the P position inside the
 # window is restricted to this range for ALL sets (train/val/test, STEAD/INSTANCE)
 # so that the P position does not become a source of domain shift.
@@ -49,7 +49,7 @@ P_POS_MIN = 50
 P_POS_MAX = 1000
 LABEL_SIGMA = 10                              # 0.1 s at 100 Hz, the same as PhaseNet
 # Preprocessing of the TinyPhaseNet input at evaluation: the STEAD waveforms are already band-passed at 1-45 Hz by
-# penyusunnya (Mousavi et al. 2020, EQTransformer), sedangkan INSTANCE/ETHZ berupa counts mentah
+# its authors (Mousavi et al. 2020, EQTransformer), whereas INSTANCE/ETHZ are raw counts
 # dominated by power < 1 Hz. The same filter (causal, on the full trace) is applied to ALL evaluation sets
 # before the z-score (see 12_eval_bandpass_1_45.py for the comparison without the filter).
 PREFILTER_HZ = (1.0, 45.0)

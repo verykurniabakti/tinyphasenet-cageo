@@ -4,15 +4,15 @@ Step 153 (answer to the advisor's question, Phase 1, THREE CHANNELS): original P
   pn       = the same PhaseNet architecture retrained on STEAD with our final recipe (89_ variant pn; quality results/ablation_final/eval_pn.json from 90_),
   pndw     = PhaseNet with depthwise separable convolutions, the same recipe (89_ variant pndw; quality from results/final/quant16x8_pndw_per_seed.json, fp32 part, from 151_),
   q        = pndw quantized 16x8 (151_; models/final_16x8_pndw/seed<N>.tflite).
-Time and size are measured again here (TFLite one thread, without and with the built-in delegate, 300 invocations on 50 three-channel STEAD windows). Seeds = those available in all files (arguments after 'ukur', default 42 43 44).
-Usage: python 153_phasenet_three_channel_chain.py [ukur] [seed ...]. Output: results/final/phasenet_three_channel_chain.json; _out/reply_phase1/{numbers_pn.tex, tabel_pn/tab_arsitektur.tex, tab_kualitas.tex, tab_waktu.tex}.
+Time and size are measured again here (TFLite one thread, without and with the built-in delegate, 300 invocations on 50 three-channel STEAD windows). Seeds = those available in all files (arguments after 'measured', default 42 43 44).
+Usage: python 153_phasenet_three_channel_chain.py [measured] [seed ...]. Output: results/final/phasenet_three_channel_chain.json; _out/reply_phase1/{numbers_pn.tex, tabel_pn/tab_architecture.tex, tab_quality.tex, tab_time.tex}.
 """
 import os, sys, json, re, time, platform, statistics as st
 import numpy as np
 
 OUT_JSON = 'results/final/phasenet_three_channel_chain.json'; OUT = '_out/reply_phase1'; TAB = 'tabel_pn'; PRE = 'p'
-args = [a for a in sys.argv[1:] if a != 'ukur']; DO_MEASURE = 'ukur' in sys.argv[1:]; SEEDS = [int(a) for a in args] or [42, 43, 44]
-STAGES = [('resmi', '1a \\emph{PhaseNet} resmi'), ('pn', '1b \\emph{PhaseNet} dilatih ulang'), ('pndw', '2 \\emph{PhaseNet depthwise}'), ('q', '3 \\emph{PhaseNet depthwise} 16x8')]
+args = [a for a in sys.argv[1:] if a != 'measured']; DO_MEASURE = 'measured' in sys.argv[1:]; SEEDS = [int(a) for a in args] or [42, 43, 44]
+STAGES = [('official', '1a official \\emph{PhaseNet}'), ('pn', '1b retrained \\emph{PhaseNet}'), ('pndw', '2 \\emph{PhaseNet depthwise}'), ('q', '3 \\emph{PhaseNet depthwise} 16x8')]
 N_WIN, N_WARM, N_REP = 50, 20, 300
 DSETS = [('stead_test', 'STEAD'), ('instance_test', 'INSTANCE'), ('ethz_test', 'ETHZ'), ('txed_test', 'TXED')]
 
@@ -54,9 +54,9 @@ def measure():
     def row(model, blob):
         return dict(params=int(model.count_params()), macs=float(macs(model)), bytes=len(blob), lat_ref=latency(blob, False), lat_def=latency(blob, True))
 
-    res = dict(maquina=dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_jendela=N_WIN, n_pemanasan=N_WARM, n_ulang=N_REP), seeds={}, resmi=None)
-    m = load_official_weights(create_phasenet_keras(conv='standard', name='PhaseNet-resmi')); res['resmi'] = row(m, tflite_float(m)); del m; tf.keras.backend.clear_session()
-    print('resmi', res['resmi']['params'], f"{res['resmi']['macs']/1e6:.2f}M", res['resmi']['bytes'], flush=True)
+    res = dict(machine=dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_windows=N_WIN, n_warmup=N_WARM, n_repeats=N_REP), seeds={}, official=None)
+    m = load_official_weights(create_phasenet_keras(conv='standard', name='PhaseNet-official')); res['official'] = row(m, tflite_float(m)); del m; tf.keras.backend.clear_session()
+    print('official', res['official']['params'], f"{res['official']['macs']/1e6:.2f}M", res['official']['bytes'], flush=True)
     for sd in SEEDS:
         r = {}
         for name in ('pn', 'pndw'):
@@ -80,13 +80,13 @@ def tables():
     qual = {k: {d: {m: [] for m in ('recall', 'f1', 'fpr')} for d, _ in DSETS} for k, _ in STAGES}
     for d, _ in DSETS:
         for m in ('recall', 'f1', 'fpr'):
-            qual['resmi'][d][m] = [100 * (offt[m] if d == 'txed_test' else off[d][m])]
+            qual['official'][d][m] = [100 * (offt[m] if d == 'txed_test' else off[d][m])]
             for sd in seeds:
                 qual['pn'][d][m].append(100 * pn[sd][d][m]); qual['pndw'][d][m].append(100 * q[sd][d]['fp32'][m]); qual['q'][d][m].append(100 * q[sd][d]['q16x8'][m])
     ms = lambda v, p=2: f"{st.mean(v):.{p}f}" + (f" $\\pm$ {st.stdev(v):.{p}f}" if len(v) > 1 else '')
     mac = {}; mm = lambda k, v: mac.__setitem__(k, v)
     def stage_rows(key):   # list of values per seed (official: one value)
-        return [res['resmi']] if key == 'resmi' else [S[sd][key] for sd in seeds]
+        return [res['official']] if key == 'official' else [S[sd][key] for sd in seeds]
     rows = ''
     for key, lab in STAGES:
         v = stage_rows(key); wbits = '8 / 16' if key == 'q' else '32 / 32'
@@ -104,20 +104,20 @@ def tables():
         rt += f"{lab} & {st.mean(a):.2f}{sd_(a)} & {st.mean(b):.2f}{sd_(b)} & {1000/st.mean(b):.0f} \\\\\n"
         mm('lr' + key, f"{st.mean(a):.2f}"); mm('ld' + key, f"{st.mean(b):.2f}")
     sz = {k: st.mean(x['bytes'] for x in stage_rows(k)) / 1024 for k, _ in STAGES}; mx = max(sz.values())
-    mm('redPr', f"{100*(1-S[seeds[0]]['pndw']['params']/res['resmi']['params']):.1f}"); mm('redMc', f"{100*(1-S[seeds[0]]['pndw']['macs']/res['resmi']['macs']):.1f}")
-    mm('redSzDQ', f"{100*(1-sz['q']/sz['pndw']):.1f}"); mm('redSzRQ', f"{100*(1-sz['q']/sz['resmi']):.1f}"); mm('szRatioRQ', f"{sz['resmi']/sz['q']:.1f}")
+    mm('redPr', f"{100*(1-S[seeds[0]]['pndw']['params']/res['official']['params']):.1f}"); mm('redMc', f"{100*(1-S[seeds[0]]['pndw']['macs']/res['official']['macs']):.1f}")
+    mm('redSzDQ', f"{100*(1-sz['q']/sz['pndw']):.1f}"); mm('redSzRQ', f"{100*(1-sz['q']/sz['official']):.1f}"); mm('szRatioRQ', f"{sz['official']/sz['q']:.1f}")
     mm('lRatioQDW', f"{st.mean(x['lat_ref']['median'] for x in stage_rows('q'))/st.mean(x['lat_ref']['median'] for x in stage_rows('pndw')):.1f}")
     mm('lRatioNDW', f"{st.mean(x['lat_ref']['median'] for x in stage_rows('pn'))/st.mean(x['lat_ref']['median'] for x in stage_rows('pndw')):.2f}")
     for k in ('stead', 'instance', 'ethz', 'txed'):
         d = f'{k}_test'; tag = {'stead': 'St', 'instance': 'In', 'ethz': 'Et', 'txed': 'Tx'}[k]
-        for key, t2 in (('resmi', 'Res'), ('pn', 'Pn'), ('pndw', 'Dw'), ('q', 'Qq')): mm(f'f{tag}{t2}', f"{st.mean(qual[key][d]['f1']):.2f}")
+        for key, t2 in (('official', 'Res'), ('pn', 'Pn'), ('pndw', 'Dw'), ('q', 'Qq')): mm(f'f{tag}{t2}', f"{st.mean(qual[key][d]['f1']):.2f}")
     mm('dFQMax', f"{max(abs(st.mean(qual['q'][d]['f1']) - st.mean(qual['pndw'][d]['f1'])) for d, _ in DSETS):.2f}")
     mm('dFPnDwSt', f"{st.mean(qual['pn']['stead_test']['f1']) - st.mean(qual['pndw']['stead_test']['f1']):.1f}")
     mm('nSeeds', str(len(seeds)))
     os.makedirs(f'{OUT}/{TAB}', exist_ok=True)
-    for nm, body in (('tab_arsitektur', rows), ('tab_kualitas', rq), ('tab_waktu', rt)):
+    for nm, body in (('tab_architecture', rows), ('tab_quality', rq), ('tab_time', rt)):
         open(f'{OUT}/{TAB}/{nm}.tex', 'w').write(fixdec(body) + '\\bottomrule\n')
-    raw = {'cpuName': res['maquina']['cpu'], 'tfVer': res['maquina']['tf'], 'nRep': str(res['maquina']['n_ulang']), 'nWin': str(res['maquina']['n_jendela']), 'nWarm': str(res['maquina']['n_pemanasan'])}
+    raw = {'cpuName': res['machine']['cpu'], 'tfVer': res['machine']['tf'], 'nRep': str(res['machine']['n_repeats']), 'nWin': str(res['machine']['n_windows']), 'nWarm': str(res['machine']['n_warmup'])}
     raw.update({f'bar{k}': f"{4.0*sz[k]/mx:.3f}" for k, _ in STAGES})
     res_teapz = json.load(open('results/final/three_stage_comparison.json'))
     sz_tp = {

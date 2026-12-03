@@ -16,7 +16,7 @@ if __name__ == '__main__':
     meta, z = load_stead()
     train_seq = TrainSequence(meta[meta.split == 'train'], z)
     X_val, _, Y_val = eval_windows(meta[meta.split == 'val'], z, with_targets=True, prefilter_input=False)
-    print(f"train: {len(train_seq) * C.BATCH_SIZE} windows/epoch, val: {len(X_val)} jendela")
+    print(f"train: {len(train_seq) * C.BATCH_SIZE} windows/epoch, val: {len(X_val)} windows")
 
     model = create_tinyphasenet()
     model.compile(optimizer=tf.keras.optimizers.Adam(C.LEARNING_RATE), loss='categorical_crossentropy')
@@ -32,4 +32,4 @@ if __name__ == '__main__':
     ]
     model.fit(train_seq, validation_data=(X_val, Y_val), batch_size=C.BATCH_SIZE,
               epochs=C.EPOCHS, callbacks=callbacks, verbose=2)
-    print("SELESAI.")
+    print("DONE.")

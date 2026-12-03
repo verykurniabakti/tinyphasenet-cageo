@@ -48,7 +48,7 @@ def hw(name, extra=False):
 def add_stats(d, keys):
     for key in keys:
         xs = [d[s][key] for s in SEEDS]
-        d.setdefault('rerata', {})[key] = st.mean(xs)   # 'rerata' = mean, 'sd' = sample standard deviation (key names kept from the original files)
+        d.setdefault('mean', {})[key] = st.mean(xs)   # 'mean' = mean, 'sd' = sample standard deviation (key names kept from the original files)
         d.setdefault('sd', {})[key] = st.stdev(xs)
 
 
@@ -70,8 +70,8 @@ def standard_fp32(H):
         std = {s: hw(log[fam].format(s=s), extra=True) for s in SEEDS}
         add_stats(std, ('latency_ms', 'arena_kb', 'energy_mj', 'idle_mw', 'active_mw', 'decisions_diff', 'f1_100'))
         dw = H[f'{fam}_fp32']
-        std['depthwise_rerata'] = dw['rerata']; std['depthwise_sd'] = dw['sd']
-        std['razao_standar_depthwise'] = {k: std['rerata'][k] / dw['rerata'][k] for k in ('latency_ms', 'energy_mj', 'arena_kb')}
+        std['depthwise_mean'] = dw['mean']; std['depthwise_sd'] = dw['sd']
+        std['ratio_standard_depthwise'] = {k: std['mean'][k] / dw['mean'][k] for k in ('latency_ms', 'energy_mj', 'arena_kb')}
         out[fam] = std
     return out
 
@@ -81,7 +81,7 @@ def standard_quantized(H):
     for v in ('1ch_16x8', '1ch_int8', '3ch_16x8', '3ch_int8'):
         R = {s: hw(f'sesi_27nov_padrao_seed{s}_{v}_stead.log') for s in SEEDS}
         add_stats(R, KEYS)
-        R['razao_standar_separable'] = {k: R['rerata'][k] / H[v]['rerata'][k] for k in ('latency_ms', 'energy_mj', 'arena_kb')}
+        R['ratio_standard_separable'] = {k: R['mean'][k] / H[v]['mean'][k] for k in ('latency_ms', 'energy_mj', 'arena_kb')}
         out[v] = R
     return out
 
@@ -103,7 +103,7 @@ def main():
             line += '  ->  %s' % ('IDENTICAL' if same else 'DIFFERENT')
             status |= 0 if same else 1
         print(line)
-    print('separable, mean latency (ms): ' + '  '.join('%s %.1f' % (v, H[v]['rerata']['latency_ms']) for v in SEP))
+    print('separable, mean latency (ms): ' + '  '.join('%s %.1f' % (v, H[v]['mean']['latency_ms']) for v in SEP))
     return status
 
 

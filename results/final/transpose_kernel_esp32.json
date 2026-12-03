@@ -12,7 +12,7 @@
    "tc_ms": 272.88870000000003,
    "total_ms": 404.9488999999999
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 191.735,
    "hash": "23267650",
    "tc_layers": [
@@ -24,7 +24,7 @@
    "tc_ms": 59.15560000000001,
    "total_ms": 191.60200000000003
   },
-  "lama": {
+  "reference": {
    "latency_ms": 402.84,
    "arena_kb": 203.2,
    "energy_mj": 177.98,
@@ -32,7 +32,7 @@
    "decisions_n": 100,
    "f1_100": 0.9495
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 193.62,
    "arena_kb": 203.2,
    "energy_mj": 88.48,
@@ -54,7 +54,7 @@
    "tc_ms": 604.4754,
    "total_ms": 1095.1689000000001
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 554.506,
    "hash": "ebaebee8",
    "tc_layers": [
@@ -66,7 +66,7 @@
    "tc_ms": 61.685,
    "total_ms": 554.4184000000001
   },
-  "lama": {
+  "reference": {
    "latency_ms": 1095.272,
    "arena_kb": 265.512,
    "energy_mj": 487.874,
@@ -74,7 +74,7 @@
    "decisions_n": 200,
    "f1_100": 0.9495
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 555.788,
    "arena_kb": 109.496,
    "energy_mj": 246.758,
@@ -96,7 +96,7 @@
    "tc_ms": 619.4518,
    "total_ms": 767.0819
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 207.855,
    "hash": "791174e8",
    "tc_layers": [
@@ -108,7 +108,7 @@
    "tc_ms": 62.6918,
    "total_ms": 207.75
   },
-  "lama": {
+  "reference": {
    "latency_ms": 767.072,
    "arena_kb": 137.355,
    "energy_mj": 338.58,
@@ -116,7 +116,7 @@
    "decisions_n": 200,
    "f1_100": 0.8829
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 209.422,
    "arena_kb": 59.465,
    "energy_mj": 94.138,
@@ -138,7 +138,7 @@
    "tc_ms": 1760.6714,
    "total_ms": 2317.3005000000003
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 838.299,
    "hash": "6276dbab",
    "tc_layers": [
@@ -150,7 +150,7 @@
    "tc_ms": 274.8639,
    "total_ms": 838.1622000000002
   },
-  "lama": {
+  "reference": {
    "latency_ms": 2304.88,
    "arena_kb": 399.73,
    "energy_mj": 1011.22,
@@ -158,7 +158,7 @@
    "decisions_n": 100,
    "f1_100": 0.9608
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 834.54,
    "arena_kb": 399.73,
    "energy_mj": 379.8,
@@ -180,7 +180,7 @@
    "tc_ms": 2458.7893999999997,
    "total_ms": 4733.563699999998
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 2440.134,
    "hash": "487924da",
    "tc_layers": [
@@ -192,7 +192,7 @@
    "tc_ms": 163.4053,
    "total_ms": 2439.9860000000012
   },
-  "lama": {
+  "reference": {
    "latency_ms": 4719.63,
    "arena_kb": 330.11,
    "energy_mj": 2121.14,
@@ -200,7 +200,7 @@
    "decisions_n": 100,
    "f1_100": 0.9608
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 2435.23,
    "arena_kb": 210.09,
    "energy_mj": 1084.16,
@@ -222,7 +222,7 @@
    "tc_ms": 2484.2502999999997,
    "total_ms": 2767.9662999999996
   },
-  "cepat": {
+  "fast": {
    "invoke_ms": 443.091,
    "hash": "3c8265b7",
    "tc_layers": [
@@ -234,7 +234,7 @@
    "tc_ms": 157.3185,
    "total_ms": 442.95060000000007
   },
-  "lama": {
+  "reference": {
    "latency_ms": 2758.07,
    "arena_kb": 208.23,
    "energy_mj": 1219.98,
@@ -242,7 +242,7 @@
    "decisions_n": 100,
    "f1_100": 0.94
   },
-  "baru": {
+  "replacement": {
    "latency_ms": 441.36,
    "arena_kb": 208.21,
    "energy_mj": 198.22,

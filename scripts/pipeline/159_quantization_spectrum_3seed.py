@@ -113,13 +113,13 @@ def run_family(name, cfg, res):
         r['q16x8'] = profile(open(cfg['q16'].format(sd=sd), 'rb').read(), XL)
         b8 = tflite_int8(m, K, make_gen()); open(f'{MD}/{name}_int8_seed{sd}.tflite', 'wb').write(b8); r['int8'] = profile(b8, XL)
         m4, nw = snap4(sp); b4 = tflite_int8(m4, K, make_gen()); open(f'{MD}/{name}_w4a8_seed{sd}.tflite', 'wb').write(b4)
-        r['w4a8'] = profile(b4, XL); r['w4a8']['bytes_packed_teoretis'] = int(len(b4) - 0.5 * nw); r['w4a8']['n_bobot_ndim_ge2'] = int(nw)
+        r['w4a8'] = profile(b4, XL); r['w4a8']['bytes_packed_theoretical'] = int(len(b4) - 0.5 * nw); r['w4a8']['n_weights_ndim_ge2'] = int(nw)
         for tag, p in cfg['other'].items():
             mo = tf.keras.models.load_model(p.format(sd=sd), compile=False); r[tag] = profile(tflite_float(mo, K), XL); r[tag]['params'] = int(mo.count_params()); del mo
         paths[sd] = {'int8': f'{MD}/{name}_int8_seed{sd}.tflite', 'w4a8': f'{MD}/{name}_w4a8_seed{sd}.tflite'}
         del m, m4; tf.keras.backend.clear_session(); gc.collect(); print(name, 'seed', sd, 'profile done', {k: (v['bytes'], v['arena_lb']) for k, v in r.items()}, flush=True)
     if K == 3:
-        mo = load_official_weights(create_phasenet_keras(conv='standard')); R['resmi'] = profile(tflite_float(mo, K), XL); R['resmi']['params'] = int(mo.count_params()); del mo
+        mo = load_official_weights(create_phasenet_keras(conv='standard')); R['official'] = profile(tflite_float(mo, K), XL); R['official']['params'] = int(mo.count_params()); del mo
     # INT8 and W4A8 quality
     scores = {sd: {t: {} for t in ('int8', 'w4a8')} for sd in SEEDS}; labels = {}
     for n in SET_NAMES:
@@ -130,15 +130,15 @@ def run_family(name, cfg, res):
     for sd in SEEDS:
         r = R[str(sd)]
         for t in ('int8', 'w4a8'):
-            thr = ev.pick_threshold(labels['stead_val'], scores[sd][t]['stead_val']); r[t]['thr'] = float(thr); r[t]['kualitas'] = {}
+            thr = ev.pick_threshold(labels['stead_val'], scores[sd][t]['stead_val']); r[t]['thr'] = float(thr); r[t]['quality'] = {}
             for n in SET_NAMES[1:]:
-                mt = ev.metrics(labels[n], (scores[sd][t][n] >= thr).astype(int)); r[t]['kualitas'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr')}
+                mt = ev.metrics(labels[n], (scores[sd][t][n] >= thr).astype(int)); r[t]['quality'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr')}
     del sz; gc.collect()
 
 
 if __name__ == '__main__':
     res = json.load(open(OUT)) if os.path.exists(OUT) else {}
-    res['maquina'] = dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_jendela=N_WIN, n_pemanasan=N_WARM, n_ulang=N_REP)
+    res['machine'] = dict(cpu=os.popen('sysctl -n machdep.cpu.brand_string').read().strip(), os=platform.platform(), tf=tf.__version__, threads=1, n_windows=N_WIN, n_warmup=N_WARM, n_repeats=N_REP)
     for name in sys.argv[1:] or ['1ch', '3ch']:
         run_family(name, FAM[name], res); json.dump(res, open(OUT, 'w'), indent=1); print('tersimpan', name, flush=True)
     print('DONE', flush=True)

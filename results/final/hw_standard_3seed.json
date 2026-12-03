@@ -27,7 +27,7 @@
    "decisions_diff": 0,
    "f1_100": 0.9901
   },
-  "rerata": {
+  "mean": {
    "latency_ms": 291.34333333333336,
    "arena_kb": 200.15,
    "energy_mj": 132.38,
@@ -45,7 +45,7 @@
    "decisions_diff": 0.0,
    "f1_100": 0.005715767664977307
   },
-  "depthwise_rerata": {
+  "depthwise_mean": {
    "latency_ms": 168.78333333333333,
    "energy_mj": 76.17333333333333,
    "arena_kb": 203.2,
@@ -59,7 +59,7 @@
    "f1_100": 0.012023865157815648,
    "decisions_diff": 0.0
   },
-  "razao_standar_depthwise": {
+  "ratio_standard_depthwise": {
    "latency_ms": 1.7261380468055694,
    "energy_mj": 1.7378785226676001,
    "arena_kb": 0.984990157480315
@@ -93,7 +93,7 @@
    "decisions_diff": 0,
    "f1_100": 1.0
   },
-  "rerata": {
+  "mean": {
    "latency_ms": 2370.866666666667,
    "arena_kb": 489.79,
    "energy_mj": 1084.7366666666667,
@@ -111,7 +111,7 @@
    "decisions_diff": 0.0,
    "f1_100": 0.0
   },
-  "depthwise_rerata": {
+  "depthwise_mean": {
    "latency_ms": 834.51,
    "energy_mj": 378.31333333333333,
    "arena_kb": 399.73,
@@ -125,7 +125,7 @@
    "f1_100": 0.01691636288725603,
    "decisions_diff": 0.0
   },
-  "razao_standar_depthwise": {
+  "ratio_standard_depthwise": {
    "latency_ms": 2.841028467803462,
    "energy_mj": 2.867296949618482,
    "arena_kb": 1.2253020789032596
